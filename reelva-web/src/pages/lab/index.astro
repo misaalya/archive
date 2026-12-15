@@ -1,0 +1,230 @@
+---
+import { getCollection } from 'astro:content';
+import LabLayout from '../../layouts/LabLayout.astro';
+
+const posts = (await getCollection('lab', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.sortDate.getTime() - a.data.sortDate.getTime()
+);
+
+const formatDate = (d: Date) =>
+  d.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'Asia/Jakarta',
+  });
+
+const badgeClass = (tag: 'MODEL' | 'DATASET' | 'NOTES') => {
+  if (tag === 'MODEL') return 'badge-model';
+  if (tag === 'DATASET') return 'badge-dataset';
+  return 'badge-notes';
+};
+---
+
+<LabLayout
+  title="Lab Notes | Reelva"
+  description="Working notes, architecture measurements, and open dataset logs from Reelva."
+  wide={true}
+  showTopBack={false}
+>
+  <header class="lab-top">
+    <div class="lab-heading">
+      <h1>Lab Notes</h1>
+      <p class="lab-lead">Working notes on weights, corpora, and things in training.</p>
+    </div>
+
+    <nav class="seg-nav" aria-label="Lab navigation">
+      <a href="/" class="seg-btn seg-back" aria-label="Back to Reelva" title="Back to Reelva">../</a>
+      <span class="seg-btn seg-active" aria-current="page">Notes</span>
+    </nav>
+  </header>
+
+  {
+    posts.length > 0 ? (
+      <ul class="notes-list">
+        {posts.map((post) => (
+          <li>
+            <a href={`/lab/${post.id}`} class="note-item">
+              <div class="note-head">
+                <h2>{post.data.title}</h2>
+                <div class="note-meta">
+                  <span class={`badge ${badgeClass(post.data.tag)}`}>{post.data.tag}</span>
+                  <time datetime={post.data.sortDate.toISOString()}>{formatDate(post.data.sortDate)}</time>
+                </div>
+              </div>
+              <p>{post.data.summary}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="notes-empty">No published notes yet.</p>
+    )
+  }
+</LabLayout>
+
+<style>
+  .lab-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px 28px;
+    margin-bottom: 36px;
+  }
+
+  .lab-heading h1 {
+    margin: 0;
+    font-size: clamp(1.75rem, 3vw, 2.15rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.032em;
+    color: var(--ink);
+  }
+
+  .lab-lead {
+    margin: 8px 0 0;
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+
+  /* Material 3 Expressive segmented pill nav */
+  .seg-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .seg-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 35px;
+    padding: 0 15px;
+    border-radius: 10px;
+    background-color: var(--bg);
+    color: var(--ink-2);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    transition:
+      background-color 0.18s ease,
+      color 0.18s ease,
+      border-radius 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .seg-back {
+    border-radius: 999px 10px 10px 999px;
+    padding: 0 17px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+  }
+
+  .seg-back:hover {
+    background-color: var(--surface-3);
+    color: var(--ink);
+    border-radius: 999px;
+  }
+
+  .seg-active {
+    border-radius: 999px;
+    background-color: var(--accent);
+    color: var(--on-accent);
+    padding: 0 18px;
+    cursor: default;
+  }
+
+  /* Clean indie list — no card boxes, no table lines */
+  .notes-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .notes-empty {
+    margin: 0;
+    font-size: 14px;
+    color: var(--ink-3);
+  }
+
+  .note-item {
+    display: block;
+    padding: 10px 14px;
+    margin: -10px -14px;
+    border-radius: 10px;
+    transition: background-color 0.16s ease;
+  }
+
+  .note-item:hover {
+    background-color: var(--surface-2);
+  }
+
+  .note-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px 20px;
+  }
+
+  .note-head h2 {
+    margin: 0;
+    font-size: clamp(1.06rem, 1.45vw, 1.18rem);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.018em;
+    color: var(--ink);
+    transition: color 0.15s ease;
+  }
+
+  .note-item:hover h2 {
+    color: var(--accent-mid);
+  }
+
+  .note-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    flex-shrink: 0;
+  }
+
+  .note-meta time {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+
+  .note-item p {
+    margin: 5px 0 0;
+    font-size: 14px;
+    line-height: 1.56;
+    color: var(--ink-2);
+    max-width: 72ch;
+  }
+
+  @media (max-width: 720px) {
+    .lab-top {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 18px;
+      margin-bottom: 34px;
+    }
+
+    .notes-list {
+      gap: 26px;
+    }
+
+    .note-head {
+      flex-direction: column-reverse;
+      align-items: flex-start;
+      gap: 8px;
+    }
+  }
+</style>

@@ -1,0 +1,158 @@
+---
+import { resolveMembers, type MemberInput } from '../lib/members';
+
+export interface Props {
+  title?: string;
+  members?: Array<string | MemberInput>;
+}
+
+const { title = 'Connect with us', members } = Astro.props;
+const resolvedMembers = await resolveMembers(members);
+---
+
+<section class="section section-lifted members-section" id="members">
+  <div class="members-container">
+    <h2 class="section-title">{title}</h2>
+
+    <div class="members-row">
+      <ul class="members-list">
+        {
+          resolvedMembers.map((member) => (
+            <li>
+              <a
+                href={member.url}
+                target="_blank"
+                rel="noreferrer"
+                class="member-item"
+                title={member.role ? `${member.label} — ${member.role}` : member.label}
+                aria-label={`${member.label} on GitHub`}
+              >
+                <span class="member-avatar-frame">
+                  <img
+                    src={member.avatar}
+                    alt={member.label}
+                    width="60"
+                    height="60"
+                    decoding="async"
+                    class="member-avatar"
+                  />
+                </span>
+                <span class="member-name">{member.label}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
+      <slot />
+    </div>
+  </div>
+</section>
+
+<style>
+  .members-section {
+    padding: calc(clamp(44px, 6vh, 64px) * var(--content-scale)) 0;
+    background-color: var(--surface-1);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .members-container {
+    width: min(100%, calc(1080px * var(--content-scale)));
+    margin: 0 auto;
+    padding: 0 calc(clamp(22px, 4vw, 44px) * var(--content-scale));
+  }
+
+  .members-section .section-title {
+    margin: 0 0 calc(22px * var(--content-scale));
+    font-size: calc(clamp(1.6rem, 2.3vw, 1.95rem) * var(--content-scale));
+    font-weight: 600;
+    line-height: 1.22;
+    letter-spacing: -0.026em;
+    color: var(--ink);
+  }
+
+  .members-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: calc(18px * var(--content-scale)) calc(34px * var(--content-scale));
+  }
+
+  .members-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: calc(14px * var(--content-scale)) calc(12px * var(--content-scale));
+  }
+
+  .member-item {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: calc(7px * var(--content-scale));
+    color: var(--ink-2);
+  }
+
+  .member-avatar-frame {
+    display: block;
+    width: calc(60px * var(--content-scale));
+    height: calc(60px * var(--content-scale));
+    border-radius: calc(9px * var(--content-scale));
+    overflow: hidden;
+    background-color: var(--card);
+    border: 1.5px solid var(--line-strong);
+  }
+
+  .member-avatar {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .member-item:hover .member-avatar {
+    transform: scale(1.08);
+  }
+
+  .member-name {
+    font-size: calc(12.5px * var(--content-scale));
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    text-align: left;
+    transition: color 0.16s ease;
+  }
+
+  .member-item:hover .member-name {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  @media (max-width: 640px) {
+    .members-row {
+      gap: 16px 20px;
+    }
+
+    .members-list {
+      gap: 12px 10px;
+    }
+
+    .member-item {
+      gap: 6px;
+    }
+
+    .member-avatar-frame {
+      width: 54px;
+      height: 54px;
+      border-radius: 8px;
+    }
+
+    .member-name {
+      font-size: 12px;
+    }
+  }
+</style>

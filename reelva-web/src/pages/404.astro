@@ -1,0 +1,72 @@
+---
+import '@fontsource/libre-franklin/700.css';
+import '../styles/base.css';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>404 — Reelva</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <style>
+      :root {
+        --font-sans: 'Libre Franklin', sans-serif;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background-color: var(--bg);
+        color-scheme: dark;
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      main {
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(6rem, 22vw, 15rem);
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: -0.05em;
+        color: var(--accent);
+        user-select: none;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+        transition: color 0.18s ease;
+      }
+
+      a:hover,
+      a:focus-visible {
+        color: var(--accent-mid);
+        outline: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1><a href="/" aria-label="404 — Back to Reelva">404</a></h1>
+    </main>
+  </body>
+</html>

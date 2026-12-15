@@ -1,0 +1,109 @@
+---
+import '@fontsource/libre-franklin/400.css';
+import '@fontsource/libre-franklin/500.css';
+import '@fontsource/libre-franklin/600.css';
+import '@fontsource/libre-franklin/700.css';
+import '../styles/base.css';
+
+interface Props {
+  title: string;
+  description: string;
+  backHref?: string;
+  backLabel?: string;
+  noindex?: boolean;
+  wide?: boolean;
+  showTopBack?: boolean;
+}
+
+const {
+  title,
+  description,
+  backHref = '/',
+  backLabel = 'Back to Reelva',
+  noindex = false,
+  wide = false,
+  showTopBack = true,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  </head>
+  <body>
+    {
+      showTopBack && (
+        <header class="reader-top">
+          <a href={backHref} class="back-pill" aria-label={backLabel} title={backLabel}>
+            ../
+          </a>
+        </header>
+      )
+    }
+
+    <main class:list={['reader-col', wide && 'reader-wide', !showTopBack && 'reader-no-top']}>
+      <slot />
+    </main>
+
+    <style>
+      :global(html),
+      :global(body) {
+        background-color: var(--surface-1);
+      }
+
+      .reader-top {
+        width: 100%;
+        padding: clamp(20px, 3.2vh, 32px) clamp(20px, 4vw, 48px) 4px;
+      }
+
+      .back-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 7px 16px;
+        border-radius: 999px;
+        background-color: var(--bg);
+        color: var(--ink);
+        font-size: 14.5px;
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: 0.04em;
+        transition:
+          background-color 0.18s ease,
+          color 0.18s ease,
+          border-radius 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .back-pill:hover {
+        background-color: var(--accent);
+        color: var(--on-accent);
+        border-radius: 10px;
+        transform: translateX(-2px);
+      }
+
+      .reader-col {
+        width: min(100%, 920px);
+        margin: 0 auto;
+        padding: clamp(20px, 4vh, 44px) clamp(20px, 4vw, 36px) 96px;
+      }
+
+      .reader-wide {
+        width: min(100%, 1080px);
+      }
+
+      .reader-no-top {
+        padding-top: clamp(32px, 6vh, 64px);
+      }
+    </style>
+  </body>
+</html>

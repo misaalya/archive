@@ -1,0 +1,1036 @@
+---
+import '@fontsource/libre-franklin/400.css';
+import '@fontsource/libre-franklin/500.css';
+import '@fontsource/libre-franklin/600.css';
+import '@fontsource/libre-franklin/700.css';
+import '../styles/base.css';
+
+import { Image } from 'astro:assets';
+import ArrowUpRight from '../components/ArrowUpRight.astro';
+import DitherStrip from '../components/DitherStrip.astro';
+import MembersSection from '../components/MembersSection.astro';
+import ReelvaMark from '../components/ReelvaMark.astro';
+import reelva12bImg from '../../gambar/reelva12b.jpeg';
+import reelva32bImg from '../../gambar/reelva32b.jpeg';
+import batikDayakImg from '../../gambar/Batik Dayak (Sahabatnesia.com).webp';
+import nojobImg from '../../gambar/nojob.jpeg';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reelva</title>
+    <meta
+      name="description"
+      content="Homemade open weights by VVOLabs. Home of Reelva-12B and the Dayak Ngaju SFT dataset."
+    />
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  </head>
+  <body>
+    <div class="brand-flyer" aria-hidden="true">
+      <ReelvaMark class="brand-flyer-svg" decorative={true} />
+    </div>
+
+    <!-- Header -->
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="#" class="wordmark" aria-label="Reelva">
+          <ReelvaMark class="wordmark-svg" decorative={true} />
+        </a>
+
+        <nav class="site-nav" aria-label="Primary">
+          <div class="nav-group">
+            <a href="#" class="nav-item is-active" data-nav="top">Home</a>
+            <a href="#overview" class="nav-item" data-nav="overview">Overview</a>
+            <a href="#lab" class="nav-item" data-nav="lab">Lab</a>
+          </div>
+          <a
+            href="https://huggingface.co/reelva/Reelva-12B"
+            target="_blank"
+            rel="noreferrer"
+            class="nav-item nav-ext"
+          >
+            <span>Hugging Face</span>
+            <span class="pill-arrow" aria-hidden="true"><ArrowUpRight /></span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <section class="hero" aria-label="Hero">
+      <div class="hero-inner">
+        <div class="hero-head">
+          <h1 class="hero-title">
+            <span class="sr-only">Reelva{' '}</span>
+            <ReelvaMark class="hero-mark-svg" decorative={true} animated={true} />
+            <span class="hero-sub">VVOLabs</span>
+          </h1>
+          <p class="hero-tagline">
+            Homemade open weights by a 19-year-old chud lewu.
+          </p>
+        </div>
+
+        <div class="hero-actions">
+          <a href="#lab" class="hero-pill hero-pill-primary">Explore Lab</a>
+          <a href="/lab" class="hero-pill hero-pill-warm hero-pill-desktop">Lab Notes</a>
+          <a
+            href="https://huggingface.co/reelva/Reelva-12B"
+            target="_blank"
+            rel="noreferrer"
+            class="hero-pill hero-pill-warm hero-pill-mobile"
+          >
+            <span>Hugging Face</span>
+            <span class="pill-arrow" aria-hidden="true"><ArrowUpRight /></span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <main>
+      <!-- Overview -->
+      <section class="section section-lifted" id="overview">
+        <div class="container">
+          <div class="prose-block">
+            <h2 class="section-title">Overview</h2>
+            <p class="body-text">
+              A project where we're messing with small open-weights models{' '}
+              <span class="kaomoji">(￣▽￣;)</span>
+            </p>
+            <p class="body-text">
+              Everything that works goes straight onto Hugging Face under open licenses like{' '}
+              <code>Apache-2.0</code>, free to run locally, inspect, or fork.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- What we're cooking -->
+      <section class="section section-lifted" id="focus">
+        <div class="container">
+          <div class="prose-block">
+            <h2 class="section-title">What we're cooking</h2>
+            <p class="body-text">
+              So far it's small models that fit on a home GPU, starting with{' '}
+              <code>Reelva-12B</code> and newer ones still in progress. They go up as{' '}
+              <code>safetensors</code> and <code>GGUF</code> so they run straight in{' '}
+              <code>llama.cpp</code>, <code>Ollama</code>, or <code>LM Studio</code>.
+            </p>
+            <p class="body-text">
+              Alongside models, we also have <strong>Dayak Ngaju</strong> and Indonesian
+              datasets. Bigger models still butcher Dayak Ngaju or mix it up with Banjar and Malay,
+              so we compiled the 42,813-pair <code>Dayak Ngaju SFT</code> corpus from Kemdikbud
+              grammar references, dictionaries, and oral literature.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Products & Research -->
+      <section class="section section-lifted model-section" id="lab">
+        <div class="container">
+          <div class="showcase-head">
+            <h2 class="section-title">Models &amp; Research</h2>
+          </div>
+
+          <div class="showcase-grid">
+            <article class="showcase-item">
+              <div class="showcase-item-head">
+                <h3 class="showcase-title">Reelva-12B</h3>
+                <span class="badge badge-model">MODEL</span>
+              </div>
+              <div class="showcase-thumb showcase-art">
+                <DitherStrip
+                  mode="image"
+                  src={reelva12bImg.src}
+                  cropY={0.04}
+                  cropH={0.92}
+                  bg="--card"
+                  fg="--ink"
+                  fadeEdges={false}
+                  animate={true}
+                />
+              </div>
+              <p class="showcase-desc">
+                Early 12B multimodal QLoRA SFT run for Indonesian and English. Honestly pretty bad.
+              </p>
+              <a
+                href="https://huggingface.co/reelva/Reelva-12B"
+                target="_blank"
+                rel="noreferrer"
+                class="card-pill pill-model"
+              >
+                <span>Model Card</span>
+                <span class="pill-arrow" aria-hidden="true"><ArrowUpRight /></span>
+              </a>
+            </article>
+
+            <article class="showcase-item" id="dataset">
+              <div class="showcase-item-head">
+                <h3 class="showcase-title">Dayak Ngaju SFT</h3>
+                <span class="badge badge-dataset">DATASET</span>
+              </div>
+              <div class="showcase-thumb showcase-stat">
+                <DitherStrip
+                  mode="batik"
+                  src={batikDayakImg.src}
+                  cropY={0}
+                  cropH={1}
+                  bg="--card"
+                  fg="--warm"
+                  fadeEdges={false}
+                />
+                <span class="sr-only">42,813 NIJ, ID, EN pairs</span>
+              </div>
+              <p class="showcase-desc">
+                Trilingual supervised fine-tuning corpus bridging Dayak Ngaju, Indonesian, and
+                English under Apache-2.0.
+              </p>
+              <a
+                href="https://huggingface.co/datasets/reelva/dayak-ngaju-sft"
+                target="_blank"
+                rel="noreferrer"
+                class="card-pill pill-dataset"
+              >
+                <span>Explore Dataset</span>
+                <span class="pill-arrow" aria-hidden="true"><ArrowUpRight /></span>
+              </a>
+            </article>
+
+            <article class="showcase-item">
+              <div class="showcase-item-head">
+                <h3 class="showcase-title">WIP</h3>
+                <span class="badge badge-model">MODEL</span>
+              </div>
+              <div class="showcase-thumb showcase-secret">
+                <DitherStrip
+                  mode="mystery"
+                  src={reelva32bImg.src}
+                  cropY={0.06}
+                  cropH={0.88}
+                  bg="--card"
+                  fg="--accent"
+                  fadeEdges={false}
+                />
+              </div>
+              <p class="showcase-desc">
+                Something newer is still in progress right now. We'll wait until it works.
+              </p>
+              <a href="/lab" class="card-pill pill-model">
+                <span>Updates at Lab</span>
+                <span class="pill-arrow" aria-hidden="true"><ArrowUpRight /></span>
+              </a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <MembersSection>
+        <div class="members-banner">
+          <Image src={nojobImg} alt="Momen terbaik pengangguran" class="members-banner-img" />
+        </div>
+      </MembersSection>
+    </main>
+
+    <!-- Lab & Contact -->
+    <footer class="lab-footer" id="contact">
+      <div class="lab-stack">
+        <div class="lab-rows">
+          <div class="lab-row">
+            <span class="lab-row-label">Artifacts</span>
+            <ul class="lab-row-items">
+              <li>
+                <a
+                  href="https://huggingface.co/reelva/Reelva-12B"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Reelva-12B Model Card
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://huggingface.co/mradermacher/Reelva-12B-i1-GGUF"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Reelva-12B iMatrix GGUF
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://huggingface.co/mradermacher/Reelva-12B-GGUF"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Reelva-12B Static GGUF
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://huggingface.co/datasets/reelva/dayak-ngaju-sft"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Dayak Ngaju SFT Dataset
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div class="lab-row">
+            <span class="lab-row-label">Contact</span>
+            <ul class="lab-row-items">
+              <li><a href="mailto:to@vvo.me">to@vvo.me</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="lab-meta">
+          <span>Palangka Raya, Kalimantan Tengah</span>
+          <span>Apache-2.0 Open Weights</span>
+        </div>
+      </div>
+    </footer>
+
+    <style>
+      :root {
+        --content-scale: 1.05;
+      }
+
+      code {
+        border-radius: calc(5px * var(--content-scale));
+        padding: calc(2px * var(--content-scale)) calc(7px * var(--content-scale));
+        white-space: nowrap;
+      }
+
+      .badge {
+        padding: calc(3px * var(--content-scale)) calc(8px * var(--content-scale));
+        border-radius: calc(5px * var(--content-scale));
+        font-size: calc(10.5px * var(--content-scale));
+      }
+
+      body {
+        position: relative;
+      }
+
+      .container {
+        width: min(100%, calc(1080px * var(--content-scale)));
+        margin: 0 auto;
+        padding: 0 calc(clamp(22px, 4vw, 44px) * var(--content-scale));
+      }
+
+      .brand-flyer {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 40;
+        pointer-events: none;
+        visibility: hidden;
+        color: var(--ink);
+        transform-origin: 0 0;
+        will-change: transform;
+      }
+
+      .brand-flyer :global(.brand-flyer-svg) {
+        height: 100%;
+        width: auto;
+      }
+
+      /* Header (edge-aligned near left & right viewport edges) */
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        padding: 16px 0 18px;
+        background: transparent;
+      }
+
+      .site-header::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        opacity: 0;
+        background: linear-gradient(
+          180deg,
+          rgba(18, 27, 32, 0.94) 0%,
+          rgba(18, 27, 32, 0.72) 58%,
+          rgba(18, 27, 32, 0) 100%
+        );
+        transition: opacity 0.2s ease;
+      }
+
+      .site-header.is-scrolled::before {
+        opacity: 1;
+      }
+
+      .header-inner {
+        width: 100%;
+        padding: 0 clamp(18px, 2.5vw, 32px);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+      }
+
+      .wordmark {
+        display: inline-flex;
+        align-items: center;
+        color: var(--ink);
+        opacity: 0;
+        pointer-events: none;
+        transform-origin: 0 0;
+        transition: color 0.16s ease;
+      }
+
+      .wordmark.is-visible {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .wordmark :global(.wordmark-svg) {
+        height: 36px; /* same as the nav pills on desktop */
+      }
+
+      .wordmark:hover {
+        color: var(--accent);
+      }
+
+      .site-nav {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .nav-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .nav-item {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 36px;
+        padding: 0 15px;
+        border-radius: 10px;
+        background-color: var(--surface-2);
+        color: var(--ink-2);
+        font-size: 13.5px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        transition:
+          background-color 0.18s ease,
+          color 0.18s ease,
+          border-radius 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .nav-group .nav-item:first-child {
+        border-radius: 999px 10px 10px 999px;
+        padding-left: 17px;
+      }
+
+      .nav-group .nav-item:last-child {
+        border-radius: 10px 999px 999px 10px;
+        padding-right: 17px;
+      }
+
+      .nav-item:hover {
+        background-color: var(--surface-3);
+        color: var(--ink);
+        border-radius: 14px;
+      }
+
+      .nav-group .nav-item.is-active {
+        background-color: var(--accent);
+        color: var(--on-accent);
+        border-radius: 999px;
+        padding: 0 18px;
+      }
+
+      .nav-ext {
+        gap: 5px;
+        padding: 0 16px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+        background-color: var(--warm-soft);
+        color: var(--warm-ink);
+      }
+
+      .nav-ext:hover {
+        background-color: var(--warm);
+        color: var(--on-accent);
+        border-radius: 10px;
+      }
+
+      /* Edge-to-Edge Framed Hero Band */
+      .hero {
+        padding: calc(clamp(28px, 4.5vh, 48px) * var(--content-scale)) 0;
+        background-color: transparent;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .hero-inner {
+        width: min(100%, calc(1340px * var(--content-scale)));
+        margin: 0 auto;
+        padding: 0 calc(clamp(24px, 5vw, 72px) * var(--content-scale));
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: calc(20px * var(--content-scale)) calc(32px * var(--content-scale));
+      }
+
+      .hero-title {
+        margin: 0;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: calc(10px * var(--content-scale)) calc(14px * var(--content-scale));
+        color: var(--ink);
+      }
+
+      .hero-title :global(.hero-mark-svg) {
+        height: calc(clamp(46px, 5.2vw, 66px) * var(--content-scale));
+        transform-origin: 0 0;
+      }
+
+      .hero-sub {
+        font-size: calc(clamp(16px, 1.7vw, 22px) * var(--content-scale));
+        font-weight: 500;
+        line-height: 1;
+        letter-spacing: -0.015em;
+        color: var(--ink-3);
+        padding-bottom: calc(3px * var(--content-scale));
+      }
+
+      .hero-tagline {
+        margin: calc(10px * var(--content-scale)) 0 0;
+        max-width: 64ch;
+        font-size: calc(16px * var(--content-scale));
+        line-height: 1.55;
+        color: var(--ink-2);
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: calc(10px * var(--content-scale));
+        flex-shrink: 0;
+      }
+
+      .hero-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: calc(6px * var(--content-scale));
+        padding: calc(9px * var(--content-scale)) calc(18px * var(--content-scale));
+        border-radius: 999px;
+        font-size: calc(13.5px * var(--content-scale));
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        transition:
+          background-color 0.18s ease,
+          color 0.18s ease,
+          border-radius 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .hero-pill-primary {
+        background-color: var(--accent);
+        color: var(--on-accent);
+      }
+
+      .hero-pill-primary:hover {
+        background-color: var(--accent-mid);
+        border-radius: calc(10px * var(--content-scale));
+      }
+
+      .hero-pill-warm {
+        background-color: var(--warm);
+        color: var(--on-accent);
+      }
+
+      .hero-pill-warm:hover {
+        background-color: var(--warm-mid);
+        color: var(--on-accent);
+        border-radius: calc(10px * var(--content-scale));
+      }
+
+      .hero-pill-mobile {
+        display: none;
+      }
+
+      /* Shared Section Grammar */
+      .section {
+        padding: calc(clamp(52px, 7vh, 76px) * var(--content-scale)) 0;
+        background-color: transparent;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .section-lifted {
+        background-color: var(--surface-1);
+      }
+
+      .prose-block {
+        max-width: 76ch;
+        font-size: calc(1rem * var(--content-scale));
+      }
+
+      .section-title {
+        margin: 0;
+        font-size: calc(clamp(1.6rem, 2.3vw, 1.95rem) * var(--content-scale));
+        font-weight: 600;
+        line-height: 1.22;
+        letter-spacing: -0.026em;
+        color: var(--ink);
+      }
+
+      .body-text {
+        margin: calc(15px * var(--content-scale)) 0 0;
+        font-size: calc(16px * var(--content-scale));
+        line-height: 1.68;
+        color: var(--ink-2);
+      }
+
+      .body-text + .body-text {
+        margin-top: calc(13px * var(--content-scale));
+      }
+
+      .kaomoji {
+        display: inline-block;
+        white-space: nowrap;
+      }
+
+      /* 3-Column Products & Research Showcase */
+      .showcase-head {
+        margin-bottom: calc(26px * var(--content-scale));
+      }
+
+      .showcase-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: calc(26px * var(--content-scale));
+      }
+
+      .showcase-item {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .showcase-item-head {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: calc(10px * var(--content-scale));
+        margin-bottom: calc(12px * var(--content-scale));
+      }
+
+      .showcase-title {
+        margin: 0;
+        font-size: calc(19px * var(--content-scale));
+        font-weight: 600;
+        line-height: 1.25;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+      }
+
+      .showcase-thumb {
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        margin-bottom: calc(14px * var(--content-scale));
+        background-color: var(--card);
+        color: var(--ink);
+        position: relative;
+        overflow: hidden;
+        border: 1px solid var(--line-strong);
+        border-radius: calc(4px * var(--content-scale));
+      }
+
+      .showcase-stat {
+        background-color: var(--card);
+      }
+
+      .showcase-thumb .dither-strip {
+        opacity: 1;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      .showcase-desc {
+        margin: 0 0 calc(15px * var(--content-scale));
+        font-size: calc(14.5px * var(--content-scale));
+        line-height: 1.6;
+        color: var(--ink-2);
+        flex: 1;
+      }
+
+      .card-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: calc(6px * var(--content-scale));
+        padding: calc(8px * var(--content-scale)) calc(16px * var(--content-scale));
+        border-radius: 999px;
+        font-size: calc(13px * var(--content-scale));
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        transition:
+          background-color 0.18s ease,
+          color 0.18s ease,
+          border-radius 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .pill-model {
+        background-color: var(--notes);
+        color: var(--ink);
+      }
+
+      .pill-model:hover {
+        background-color: var(--accent);
+        color: var(--on-accent);
+        border-radius: calc(10px * var(--content-scale));
+      }
+
+      .pill-dataset {
+        background-color: var(--warm-soft);
+        color: var(--warm-ink);
+      }
+
+      .pill-dataset:hover {
+        background-color: var(--warm);
+        color: var(--on-accent);
+        border-radius: calc(10px * var(--content-scale));
+      }
+
+      .pill-arrow {
+        display: inline-flex;
+        align-items: center;
+        transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .card-pill:hover .pill-arrow,
+      .nav-ext:hover .pill-arrow,
+      .hero-pill:hover .pill-arrow {
+        transform: translate(2px, -2px);
+      }
+
+      .members-banner {
+        line-height: 0;
+      }
+
+      .members-banner-img {
+        display: block;
+        height: calc(155px * var(--content-scale));
+        width: auto;
+        max-width: 100%;
+        border-radius: 0;
+        border: none;
+      }
+
+      /* Lab & Contact Footer (centered inline links + centered meta row) */
+      .lab-footer {
+        padding: 22px 0 28px;
+        background-color: transparent;
+      }
+
+      .lab-stack {
+        width: 100%;
+        padding: 0 clamp(18px, 2.5vw, 32px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .lab-rows {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: baseline;
+        gap: 8px 28px;
+      }
+
+      .lab-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: baseline;
+        gap: 6px 14px;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .lab-row-label {
+        font-weight: 600;
+        color: var(--ink);
+        flex-shrink: 0;
+      }
+
+      .lab-row-items {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: baseline;
+        gap: 6px 14px;
+        color: var(--ink-2);
+      }
+
+      .lab-meta {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 6px 20px;
+        font-size: 12.5px;
+        color: var(--ink-3);
+      }
+
+      .lab-row-items a {
+        color: var(--accent);
+        text-decoration: underline;
+        text-decoration-color: rgba(170, 214, 100, 0.5);
+        text-underline-offset: 3px;
+        transition: color 0.15s ease, text-decoration-color 0.15s ease;
+      }
+
+      .lab-row-items a:hover {
+        color: var(--accent-bright);
+        text-decoration-color: var(--accent-bright);
+      }
+
+      /* Responsive */
+      @media (max-width: 900px) {
+        .hero-inner {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        .showcase-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .nav-ext,
+        .hero-pill-desktop {
+          display: none;
+        }
+
+        .hero-pill-mobile {
+          display: inline-flex;
+        }
+
+        .nav-item {
+          height: 32px;
+          padding: 0 11px;
+          font-size: 12.5px;
+        }
+
+        .nav-group .nav-item:first-child {
+          padding-left: 13px;
+        }
+
+        .nav-group .nav-item:last-child {
+          padding-right: 13px;
+        }
+
+        .nav-group .nav-item.is-active {
+          padding: 0 14px;
+        }
+
+        #overview .container,
+        #focus .container {
+          padding-left: calc(40px * var(--content-scale));
+          padding-right: calc(20px * var(--content-scale));
+        }
+
+        .members-banner-img {
+          height: 128px;
+        }
+      }
+    </style>
+
+    <script>
+      const siteHeader = document.querySelector<HTMLElement>('.site-header');
+      const navWordmark = document.querySelector<HTMLAnchorElement>('.wordmark');
+      const heroMark = document.querySelector<SVGSVGElement>('.hero-mark-svg');
+      const brandFlyer = document.querySelector<HTMLDivElement>('.brand-flyer');
+      const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-nav]'));
+      const tracked = [
+        { id: 'lab', el: document.getElementById('lab') },
+        { id: 'overview', el: document.getElementById('overview') },
+      ];
+
+      const setActive = (key: string) => {
+        navLinks.forEach((a) => a.classList.toggle('is-active', a.dataset.nav === key));
+      };
+
+      const DOCK_Y = 56;
+      const UNDOCK_Y = 24;
+      const FLIP_TIMING: KeyframeAnimationOptions = {
+        duration: 420,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      };
+
+      let docked = window.scrollY >= DOCK_Y;
+      let flyerAnim: Animation | null = null;
+      let heroAnim: Animation | null = null;
+
+      const applyBrandImmediate = (isDocked: boolean) => {
+        if (!navWordmark || !heroMark || !brandFlyer) return;
+        flyerAnim?.cancel();
+        heroAnim?.cancel();
+        flyerAnim = null;
+        heroAnim = null;
+        brandFlyer.style.visibility = 'hidden';
+        navWordmark.classList.toggle('is-visible', isDocked);
+        heroMark.style.opacity = isDocked ? '0' : '1';
+      };
+
+      const transitionBrand = (nextDocked: boolean) => {
+        if (!navWordmark || !heroMark || !brandFlyer) return;
+
+        if (nextDocked) {
+          // Fly smoothly from current heroMark position -> docked navbar target (always downscaling -> razor sharp)
+          const from = heroMark.getBoundingClientRect();
+          const to = navWordmark.getBoundingClientRect();
+          heroAnim?.cancel();
+          heroAnim = null;
+          flyerAnim?.cancel();
+          flyerAnim = null;
+
+          if (from.height <= 0 || to.height <= 0 || from.bottom < 0) {
+            applyBrandImmediate(true);
+            return;
+          }
+
+          heroMark.style.opacity = '0';
+          navWordmark.classList.remove('is-visible');
+          brandFlyer.style.height = `${from.height}px`;
+          brandFlyer.style.visibility = 'visible';
+
+          const endScale = to.height / from.height;
+          const anim = brandFlyer.animate(
+            [
+              { transform: `translate3d(${from.left}px, ${from.top}px, 0) scale(1)` },
+              { transform: `translate3d(${to.left}px, ${to.top}px, 0) scale(${endScale})` },
+            ],
+            FLIP_TIMING
+          );
+          flyerAnim = anim;
+          anim.onfinish = () => {
+            if (flyerAnim !== anim) return;
+            flyerAnim = null;
+            brandFlyer.style.visibility = 'hidden';
+            if (docked) navWordmark.classList.add('is-visible');
+          };
+        } else {
+          // Fly smoothly back from navbar (or live mid-flight flyer!) -> Hero slot
+          const from =
+            flyerAnim && brandFlyer.style.visibility === 'visible'
+              ? brandFlyer.getBoundingClientRect()
+              : navWordmark.getBoundingClientRect();
+
+          flyerAnim?.cancel();
+          flyerAnim = null;
+          heroAnim?.cancel();
+          heroAnim = null;
+
+          brandFlyer.style.visibility = 'hidden';
+          navWordmark.classList.remove('is-visible');
+          heroMark.style.opacity = '1';
+
+          const to = heroMark.getBoundingClientRect();
+          if (from.height <= 0 || to.height <= 0) return;
+
+          const startScale = from.height / to.height;
+          const anim = heroMark.animate(
+            [
+              {
+                transform: `translate3d(${from.left - to.left}px, ${from.top - to.top}px, 0) scale(${startScale})`,
+              },
+              { transform: 'translate3d(0px, 0px, 0) scale(1)' },
+            ],
+            FLIP_TIMING
+          );
+          heroAnim = anim;
+          anim.onfinish = () => {
+            if (heroAnim === anim) heroAnim = null;
+          };
+        }
+      };
+
+      const syncBrandState = () => {
+        const y = window.scrollY;
+        if (!docked && y >= DOCK_Y) {
+          docked = true;
+          transitionBrand(true);
+        } else if (docked && y <= UNDOCK_Y) {
+          docked = false;
+          transitionBrand(false);
+        }
+      };
+
+      let navRaf = 0;
+      const syncNav = () => {
+        navRaf = 0;
+        siteHeader?.classList.toggle('is-scrolled', window.scrollY > 8);
+        syncBrandState();
+        if (Math.ceil(window.innerHeight + window.scrollY) >= document.documentElement.scrollHeight - 40) {
+          setActive('lab');
+          return;
+        }
+        const probe = 130;
+        let active = 'top';
+        for (const s of tracked) {
+          if (s.el && s.el.getBoundingClientRect().top <= probe) {
+            active = s.id;
+            break;
+          }
+        }
+        setActive(active);
+      };
+
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (!navRaf) navRaf = requestAnimationFrame(syncNav);
+        },
+        { passive: true }
+      );
+      window.addEventListener(
+        'resize',
+        () => {
+          docked = window.scrollY >= DOCK_Y;
+          applyBrandImmediate(docked);
+        },
+        { passive: true }
+      );
+
+      applyBrandImmediate(docked);
+      syncNav();
+    </script>
+  </body>
+</html>

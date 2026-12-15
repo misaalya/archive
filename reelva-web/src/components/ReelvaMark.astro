@@ -1,0 +1,414 @@
+---
+interface Props {
+  class?: string;
+  decorative?: boolean;
+  animated?: boolean;
+}
+
+const { class: className, decorative = false, animated = false } = Astro.props;
+
+const CHARS = [
+  {
+    key: 'r',
+    cls: 'rm-char rm-c0',
+    d: 'M86 90.3Q86.4 91.4 86 92.2Q85.5 93 84.5 93H69.8Q68.1 93 67.6 91.2L56.8 63.2Q56.2 61.8 54 61.8H44.5Q43.8 61.8 43.5 62.2Q43.3 62.6 43.3 62.9V90.6Q43.3 93 40.6 93H27.9Q26.7 93 26.2 92.5Q25.8 92 25.8 91V20.7Q25.8 18.8 27.4 18.8H58.6Q72 18.8 79.5 24.1Q86.9 29.4 86.9 39.2Q86.9 44.3 85 48.3Q83.1 52.3 80 55Q76.9 57.6 73.2 58.9Q72.9 59 72.7 59.2Q72.5 59.6 72.8 60.4ZM57 50Q62.7 50 65.8 47.5Q68.8 45.1 68.8 40.4Q68.8 35.5 65.7 33Q62.6 30.5 57.5 30.5H45.2Q43.3 30.5 43.3 32.2V48.3Q43.3 50 44.7 50Z',
+  },
+  {
+    key: 'e1',
+    cls: 'rm-char rm-c1',
+    d: 'M103.2 71Q103.2 74.7 105 77.6Q106.7 80.4 109.7 82Q112.6 83.5 116.3 83.5Q119.9 83.5 123 82Q126 80.4 129.1 76.8Q129.5 76.4 129.8 76.3Q130.1 76.3 130.9 76.7L138.1 79.7Q138.7 80 138.8 80.4Q139 80.9 138.4 81.7Q135.2 86.3 131.7 89Q128.2 91.7 123.9 92.8Q119.7 94 114.4 94Q106.6 94 100.5 90.6Q94.4 87.2 90.8 81.2Q87.3 75.1 87.3 67.3Q87.3 58.7 91 52.3Q94.6 46 100.7 42.5Q106.8 39 114.1 39Q121.8 39 127.6 42.3Q133.4 45.7 136.8 51.9Q140.1 58.1 140.1 67Q140.1 68.1 139.9 68.7Q139.7 69.3 138.4 69.4H104.4Q103.8 69.4 103.5 69.8Q103.2 70.2 103.2 71ZM123.3 61Q124.4 61 124.7 60.8Q125 60.5 125 59.6Q125 57.1 123.8 54.5Q122.7 51.9 120.5 50.1Q118.2 48.4 114.7 48.4Q111.4 48.4 108.8 50Q106.2 51.6 104.8 54.4Q103.4 57.3 103.4 60.9Z',
+  },
+  {
+    key: 'e2',
+    cls: 'rm-char rm-c2',
+    d: 'M158.3 71Q158.3 74.7 160.1 77.6Q161.8 80.4 164.8 82Q167.7 83.5 171.4 83.5Q175 83.5 178.1 82Q181.1 80.4 184.2 76.8Q184.6 76.4 184.9 76.3Q185.2 76.3 186 76.7L193.2 79.7Q193.8 80 193.9 80.4Q194.1 80.9 193.5 81.7Q190.3 86.3 186.8 89Q183.3 91.7 179.1 92.8Q174.8 94 169.5 94Q161.7 94 155.6 90.6Q149.5 87.2 145.9 81.2Q142.4 75.1 142.4 67.3Q142.4 58.7 146.1 52.3Q149.7 46 155.8 42.5Q161.9 39 169.2 39Q176.9 39 182.7 42.3Q188.5 45.7 191.9 51.9Q195.2 58.1 195.2 67Q195.2 68.1 195 68.7Q194.8 69.3 193.5 69.4H159.5Q158.9 69.4 158.6 69.8Q158.3 70.2 158.3 71ZM178.4 61Q179.5 61 179.8 60.8Q180.1 60.5 180.1 59.6Q180.1 57.1 179 54.5Q177.8 51.9 175.6 50.1Q173.3 48.4 169.8 48.4Q166.5 48.4 163.9 50Q161.3 51.6 159.9 54.4Q158.5 57.3 158.5 60.9Z',
+  },
+  {
+    key: 'l',
+    cls: 'rm-char rm-c3',
+    d: 'M215.4 90.6Q215.4 91.9 214.8 92.5Q214.2 93 212.7 93H202.1Q199.9 93 199.9 90.9L200.2 20.7Q200.2 18.8 201.8 18.8H213.9Q215.4 18.8 215.4 20.6Z',
+  },
+  {
+    key: 'v',
+    cls: 'rm-char rm-c4',
+    d: 'M271.3 40Q272.3 40 272.6 40.7Q273 41.4 272.7 42.3L252.9 90.9Q252 93 249.7 93H242.6Q240.2 93 239.4 90.9L219.7 42.4Q219.3 41.4 219.8 40.7Q220.2 40 221.2 40H233.9Q234.7 40 235.3 40.5Q235.9 40.9 236.1 41.7L247.6 71.2Q247.9 72.1 248.3 72.1Q248.7 72.1 249.2 71.1L260.5 41.6Q260.8 40.9 261.4 40.5Q261.9 40 262.7 40Z',
+  },
+  {
+    key: 'a',
+    cls: 'rm-char rm-c5',
+    d: 'M303.7 87.9Q300.6 90.7 296.8 92.3Q292.9 94 287.9 94Q280.3 94 276 89.9Q271.6 85.8 271.6 79.4Q271.6 73.8 275.1 69.6Q278.5 65.4 285 63Q291.5 60.7 300.6 60.5L304.1 60.2Q304.6 60.2 305.2 59.9Q305.7 59.6 305.7 58.8V56.7Q305.7 52.9 303.5 50.8Q301.3 48.6 297.2 48.6Q294.2 48.6 291.5 49.9Q288.7 51.3 286.8 54.6Q286.4 55.3 286.1 55.5Q285.7 55.7 284.6 55.5L274.6 53.2Q274 53 273.8 52.5Q273.5 52.1 274.1 50.6Q276.6 44.7 282.8 41.8Q288.9 39 297.9 39Q306.1 39 311.1 41.1Q316 43.2 318.2 46.9Q320.4 50.7 320.4 55.7V90.8Q320.4 92 320 92.5Q319.6 93 318.4 93H308.2Q307.1 93 306.7 92.2Q306.2 91.4 306 90.2L305.9 88Q305.8 87.3 305.4 87.1Q304.9 86.9 303.7 87.9ZM305.7 69.4Q305.7 67.7 304.2 67.7L301.4 67.9Q298.8 68 296.2 68.7Q293.6 69.3 291.5 70.4Q289.3 71.6 288 73.3Q286.7 75.1 286.7 77.4Q286.7 80.4 288.8 82.2Q290.9 83.9 294.6 83.9Q297.1 83.9 299.1 83.1Q301 82.3 302.4 81.2Q303.8 79.9 304.8 78.6Q305.7 77.3 305.7 75.9Z',
+  },
+];
+---
+
+<svg
+  class:list={['reelva-mark', animated && 'is-animated', className]}
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="2.8 2.8 340.6 108.2"
+  fill="none"
+  role={decorative ? undefined : 'img'}
+  aria-label={decorative ? undefined : 'Reelva'}
+  aria-hidden={decorative ? 'true' : undefined}
+>
+  <rect
+    class="rm-frame"
+    x="4.8"
+    y="4.8"
+    width="336.6"
+    height="104.2"
+    rx="10.6"
+    stroke="currentColor"
+    stroke-width="4"
+    pathLength={animated ? '100' : undefined}
+  />
+  {CHARS.map((ch) => <path class={ch.cls} fill="currentColor" d={ch.d} />)}
+</svg>
+{
+  animated && (
+    <>
+      <noscript>
+        <style is:inline>
+          .reelva-mark.is-animated {
+            display: none !important;
+          }
+        </style>
+        <img
+          class:list={['reelva-mark', 'rm-fallback-gif', className]}
+          src="/reelva-mark.gif"
+          alt={decorative ? '' : 'Reelva'}
+          aria-hidden={decorative ? 'true' : undefined}
+          width="404"
+          height="128"
+          decoding="async"
+        />
+      </noscript>
+      <script is:inline>
+        (() => {
+          const swapToGif = (mark) => {
+            if (!mark || mark.dataset.rmLive === '1' || mark.dataset.rmGif === '1') return;
+            mark.dataset.rmGif = '1';
+            const img = document.createElement('img');
+            img.className = (mark.getAttribute('class') || '') + ' rm-fallback-gif';
+            img.src = '/reelva-mark.gif';
+            img.width = 404;
+            img.height = 128;
+            img.decoding = 'async';
+            img.style.display = 'block';
+            img.style.width = 'auto';
+            img.style.flexShrink = '0';
+            if (mark.getAttribute('aria-hidden') === 'true') {
+              img.alt = '';
+              img.setAttribute('aria-hidden', 'true');
+            } else {
+              img.alt = 'Reelva';
+            }
+            mark.replaceWith(img);
+          };
+          const marks = document.querySelectorAll('.reelva-mark.is-animated');
+          if (typeof Element === 'undefined' || typeof Element.prototype.animate !== 'function') {
+            marks.forEach(swapToGif);
+            return;
+          }
+          marks.forEach((mark) => {
+            if (mark.dataset.rmLive === '1') return;
+            mark.dataset.rmArm = '1';
+            setTimeout(() => {
+              if (mark.isConnected && mark.dataset.rmLive !== '1') swapToGif(mark);
+            }, 1500);
+          });
+        })();
+      </script>
+    </>
+  )
+}
+
+<style>
+  .reelva-mark,
+  :global(.rm-fallback-gif) {
+    display: block;
+    width: auto;
+    height: 1em;
+    flex-shrink: 0;
+  }
+
+  /* Motion is built in the script below (Web Animations), so a page without JS or
+     with reduced motion keeps the plain, closed frame. */
+  .reelva-mark.is-animated .rm-frame {
+    stroke-linecap: round;
+  }
+
+  /* The stroke is a telop-style cutout in the page colour: it only gets a width while a
+     letter overshoots or swings, so it reads as lying on top of its neighbours instead
+     of melting into them. */
+  .reelva-mark.is-animated .rm-char {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    stroke: var(--rm-cutout, var(--bg, #121b20));
+    stroke-width: 0;
+    stroke-linejoin: round;
+    paint-order: stroke;
+  }
+
+  /* Hide letters only while the inline failsafe is armed so they don't flash before
+     WAAPI starts, without ever leaving them invisible if scripts are blocked. */
+  .reelva-mark.is-animated[data-rm-arm='1'] .rm-char {
+    transform: scale(0);
+  }
+</style>
+
+<script>
+  // Idle loop for the animated mark, in two beats:
+  // 1. Trail: the frame unzips into a short stroke that chases round the rect, then the
+  //    head slows down just short of its own tail and the nearly closed frame creeps on.
+  //    Head and tail ride the same sine ease, the head setting off later, the way a
+  //    Material spinner's arc breathes. As soon as the head has come up behind it, the
+  //    tail starts to break away, slowly at first and faster and faster while the head
+  //    keeps creeping, so the head falls behind before it shoots off in the next chase.
+  //    It never closes and never stops.
+  // 2. Pop-in: the letters are gone while the frame is open, then pop in one by one
+  //    (jack-in-the-box style): from nothing to a little past full size, swinging from
+  //    a tilt to upright on springs, until the whole "Reelva" stands as the chase winds down.
+  //    At the end of the loop they pop out again. Uniform scale only: no squash and
+  //    stretch (that reads as jelly).
+  // Everything is sampled once into keyframes, so the browser plays it like CSS.
+
+  const PERIOD = 6; // seconds, whole loop
+  const TRAIL = 2.2; // seconds of the fast chase; the rest of the loop is a slow creep
+  const STEP = 1 / 60;
+
+  // The frame <rect> has pathLength=100, traced clockwise from its top-left corner.
+  const TRAIL_TRAVEL = 110; // how far each end travels through the ease
+  const TRAIL_SPIN = 40; // extra drift shared by both ends, so the short stroke keeps moving
+  const TRAIL_DELAY = 0.34; // the head sets off this much later than the tail (fraction of TRAIL)
+  const TRAIL_GAP = 4; // how much stays open when the head comes closest to its tail
+  // Where the tail is when the chase ends: puts the gap on the middle of the left edge
+  // (92.2), right next to the "R".
+  const TRAIL_SETTLE_AT = 92.2 + TRAIL_GAP / 2;
+  // The tail's break: this much of its run starts TAIL_BREAK_LEAD seconds before the
+  // chase, right as the head comes up behind it, and eases out with the rest of its run.
+  const TAIL_BREAK = 50;
+  const TAIL_BREAK_LEAD = PERIOD - TRAIL; // seconds
+  const TAIL_BREAK_END = TRAIL * (1 - TRAIL_DELAY); // seconds, when the tail's run ends
+  // Slow drift kept up through the whole loop so the stroke never stops; sized so one
+  // loop is exactly two laps and the wrap back to the start is seamless.
+  const TRAIL_CREEP = (200 - TRAIL_SPIN - TRAIL_TRAVEL) / PERIOD; // per second
+
+  const LETTERS = 6; // R e e l v a
+  const POP_IN_START = 0.95; // while the trail is still running
+  const POP_IN_STAGGER = 0.11; // wide enough to read as one by one
+  const POP_IN_SETTLE = 1.1;
+  const POP_IN_TILT = -22; // degrees each letter starts from before swinging upright
+  const POP_OUT_START = PERIOD - 0.52;
+  const POP_OUT_STAGGER = 0.05;
+  const POP_OUT_TIME = 0.22;
+  const POP_OUT_TILT = 12; // degrees
+  const CUTOUT = 4.5; // outline width in user units (half of it shows); viewBox is ~108 tall
+
+  const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+  const sineInOut = (x: number) => (1 - Math.cos(Math.PI * clamp01(x))) / 2;
+  const easeInBack = (u: number) => 2.4 * u * u * u - 1.4 * u * u; // dips first, then dives
+  // Picks up speed from rest straight away and keeps speeding up until late, then eases
+  // out (a Kumaraswamy curve). A sine ease would sit still for its first stretch.
+  const rampUp = (x: number) => 1 - (1 - clamp01(x) ** 2) ** 1.5;
+  const smoothstep = (a: number, b: number, x: number) => {
+    const u = clamp01((x - a) / (b - a));
+    return u * u * (3 - 2 * u);
+  };
+
+  // Step response of a damped spring: 0 to 1, overshooting first.
+  const springStep = (freq: number, zeta: number) => {
+    const w = 2 * Math.PI * freq;
+    const wd = w * Math.sqrt(1 - zeta * zeta);
+    const k = (zeta * w) / wd;
+    return (t: number) =>
+      t <= 0 ? 0 : 1 - Math.exp(-zeta * w * t) * (Math.cos(wd * t) + k * Math.sin(wd * t));
+  };
+  const growStep = springStep(3.6, 0.5); // peaks ~16% past full size
+  const swingStep = springStep(2.6, 0.35); // swings ~30% past upright, then back
+
+  const strokeBetween = (tail: number, head: number) => {
+    const len = Math.min(100, Math.max(0, head - tail));
+    return {
+      strokeDasharray: `${len.toFixed(3)} ${(100 - len).toFixed(3)}`,
+      strokeDashoffset: (-tail).toFixed(3),
+    };
+  };
+
+  const trailAt = (s: number) => {
+    const u = clamp01(s / TRAIL);
+    const creep = TRAIL_CREEP * (s - TRAIL); // zero at the end of the chase
+    const base = TRAIL_SETTLE_AT - TRAIL_SPIN - TRAIL_TRAVEL + TRAIL_SPIN * sineInOut(u) + creep;
+    // The break of the next loop's chase already starts in this loop's creep.
+    const lapped = s >= PERIOD - TAIL_BREAK_LEAD;
+    const x = lapped ? s - PERIOD : s;
+    const tailBreak =
+      TAIL_BREAK *
+      (Number(lapped) + rampUp((x + TAIL_BREAK_LEAD) / (TAIL_BREAK_LEAD + TAIL_BREAK_END)));
+    const tail =
+      base + (TRAIL_TRAVEL - TAIL_BREAK) * sineInOut(u / (1 - TRAIL_DELAY)) + tailBreak;
+    const head =
+      base + 100 - TRAIL_GAP + TRAIL_TRAVEL * sineInOut((u - TRAIL_DELAY) / (1 - TRAIL_DELAY));
+    return strokeBetween(tail, head);
+  };
+
+  // Experiment, on with ?trail=rule: the trail driven by a rule instead of eases. Each
+  // end's speed follows the gap (how far the head is behind its tail): the closer the
+  // head, the faster the tail and the slower the head; the wider the gap, the slower the
+  // tail and the faster the head. Both react RULE_DELAY late. Reacting at once they would
+  // settle on one gap and move as a rigid arc; reacting late they overshoot and keep
+  // chasing. The rule is symmetric, so one breath takes exactly 4 * RULE_DELAY.
+  const RULE_DELAY = 0.375; // seconds
+  const RULE_BREATH = 4 * RULE_DELAY; // seconds; PERIOD holds a whole number of them
+  const RULE_MID = 44; // gap at which both ends run equally fast
+  const RULE_SOFT = 4; // how gradually the speeds follow the gap: small means a sharp kick
+  const RULE_SPAN = 110; // range of each end's speed, per second
+  const RULE_LAPS = 4; // per loop, so the wrap back to the start is seamless
+  const RULE_SPEED = (100 * RULE_LAPS) / PERIOD; // the two ends' average speed
+
+  const ruleTrailAt = (() => {
+    const sigmoid = (x: number) => 1 / (1 + Math.exp(-x));
+    const dt = 1 / 600;
+    const lag = Math.round(RULE_DELAY / dt);
+    const breath = Math.round(RULE_BREATH / dt); // steps
+    const steps = breath * 20; // long enough to settle into its steady chase
+    const gap = new Float64Array(steps + 1);
+    const tailRun = new Float64Array(steps + 1);
+    gap[0] = 80;
+    for (let i = 0; i < steps; i++) {
+      const seen = gap[Math.max(0, i - lag)];
+      const tailSpeed = RULE_SPEED + RULE_SPAN * (sigmoid((RULE_MID - seen) / RULE_SOFT) - 0.5);
+      const headSpeed = RULE_SPEED + RULE_SPAN * (sigmoid((seen - RULE_MID) / RULE_SOFT) - 0.5);
+      gap[i + 1] = gap[i] + (tailSpeed - headSpeed) * dt;
+      tailRun[i + 1] = tailRun[i] + tailSpeed * dt;
+    }
+    // Keep the last breath, from one closest approach to the next.
+    let end = steps;
+    for (let i = steps - breath; i <= steps; i++) if (gap[i] < gap[end]) end = i;
+    const start = end - breath;
+    const gapDrift = gap[end] - gap[start];
+    const run = tailRun[end] - tailRun[start];
+    const at = (arr: Float64Array, p: number) => {
+      const x = start + p * breath;
+      const i = Math.min(end - 1, Math.floor(x));
+      return arr[i] + (arr[i + 1] - arr[i]) * (x - i);
+    };
+    // The closest approach lands at TRAIL (as the letters finish popping in), on the
+    // middle of the left edge next to the "R".
+    const gapMin = gap[start];
+    const tailStart = 92.2 + gapMin / 2 - RULE_SPEED * TRAIL;
+    return (s: number) => {
+      const p = ((((s - TRAIL) / RULE_BREATH) % 1) + 1) % 1;
+      // Small numeric drift taken out so every breath closes on itself.
+      const g = at(gap, p) - gapDrift * p;
+      const wobble = at(tailRun, p) - tailRun[start] - run * p;
+      const tail = tailStart + RULE_SPEED * s + wobble;
+      return strokeBetween(tail, tail + 100 - g);
+    };
+  })();
+
+  type Pose = { scale: number; tilt: number; popping: boolean };
+
+  const poseAt = (i: number, s: number): Pose => {
+    const tOut = s - (POP_OUT_START + i * POP_OUT_STAGGER);
+    if (tOut >= 0) {
+      const u = clamp01(tOut / POP_OUT_TIME);
+      return { scale: Math.max(0, 1 - easeInBack(u)), tilt: POP_OUT_TILT * u * u, popping: false };
+    }
+    const tIn = s - (POP_IN_START + i * POP_IN_STAGGER);
+    if (tIn <= 0) return { scale: 0, tilt: POP_IN_TILT, popping: false };
+    if (tIn >= POP_IN_SETTLE) return { scale: 1, tilt: 0, popping: false };
+    return { scale: growStep(tIn), tilt: POP_IN_TILT * (1 - swingStep(tIn)), popping: true };
+  };
+
+  // How far a popping letter pokes past its resting outline (overshoot plus tilt), 0 at rest.
+  const poke = (i: number, s: number) => {
+    if (i < 0) return 0;
+    const p = poseAt(i, s);
+    return p.popping ? Math.max(0, p.scale - 1) / 0.06 + (Math.abs(p.tilt) / 5) * clamp01(p.scale) : 0;
+  };
+
+  const letterAt = (i: number, s: number): Keyframe => {
+    const p = poseAt(i, s);
+    // Later letters paint over earlier ones, so a letter also needs its cutout while its
+    // left neighbour pokes out underneath it.
+    const cutout = CUTOUT * smoothstep(0.15, 0.8, Math.max(poke(i, s), poke(i - 1, s)));
+    return {
+      strokeWidth: cutout.toFixed(2),
+      transform: `rotate(${p.tilt.toFixed(2)}deg) scale(${p.scale.toFixed(4)})`,
+    };
+  };
+
+  // Sample at 60 Hz, then drop samples that sit inside a hold.
+  const sample = (valueAt: (s: number) => Keyframe) => {
+    const n = Math.round(PERIOD / STEP);
+    const frames: Keyframe[] = [];
+    const keys: string[] = [];
+    for (let k = 0; k <= n; k++) {
+      const frame = valueAt((k / n) * PERIOD);
+      frames.push({ offset: k / n, ...frame });
+      keys.push(JSON.stringify(frame));
+    }
+    return frames.filter((_, k) => k === 0 || k === n || keys[k] !== keys[k - 1] || keys[k] !== keys[k + 1]);
+  };
+
+  const ruleTrail = new URLSearchParams(location.search).get('trail') === 'rule';
+  const trailFrames = sample(ruleTrail ? ruleTrailAt : trailAt);
+  const letterFrames = Array.from({ length: LETTERS }, (_, i) => sample((s) => letterAt(i, s)));
+
+  const swapToGif = (mark: SVGSVGElement) => {
+    if (mark.dataset.rmGif === '1') return;
+    mark.dataset.rmGif = '1';
+    const img = document.createElement('img');
+    img.className = `${mark.getAttribute('class') || ''} rm-fallback-gif`;
+    img.src = '/reelva-mark.gif';
+    img.width = 404;
+    img.height = 128;
+    img.decoding = 'async';
+    img.style.display = 'block';
+    img.style.width = 'auto';
+    img.style.flexShrink = '0';
+    if (mark.getAttribute('aria-hidden') === 'true') {
+      img.alt = '';
+      img.setAttribute('aria-hidden', 'true');
+    } else {
+      img.alt = 'Reelva';
+    }
+    mark.replaceWith(img);
+  };
+
+  document.querySelectorAll<SVGSVGElement>('.reelva-mark.is-animated').forEach((mark) => {
+    const frame = mark.querySelector<SVGRectElement>('.rm-frame');
+    const chars = Array.from(mark.querySelectorAll<SVGPathElement>('.rm-char'));
+    if (!frame) return;
+
+    let anims: Animation[] = [];
+    let onScreen = true;
+
+    const start = () => {
+      if (anims.length) return;
+      try {
+        const timing: KeyframeAnimationOptions = { duration: PERIOD * 1000, iterations: Infinity };
+        anims = [
+          frame.animate(trailFrames, timing),
+          ...chars.map((el, i) => el.animate(letterFrames[i] ?? [], timing)),
+        ];
+        mark.dataset.rmLive = '1';
+        delete mark.dataset.rmArm;
+        if (!onScreen) anims.forEach((a) => a.pause());
+      } catch {
+        swapToGif(mark);
+      }
+    };
+
+    // Hold the loop while the mark is scrolled away; pausing every part in the same
+    // task keeps the trail and the letters in step.
+    if (typeof IntersectionObserver !== 'undefined') {
+      new IntersectionObserver(([entry]) => {
+        onScreen = entry?.isIntersecting ?? true;
+        anims.forEach((a) => (onScreen ? a.play() : a.pause()));
+      }).observe(mark);
+    }
+
+    start();
+  });
+</script>

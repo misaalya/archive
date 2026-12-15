@@ -1,0 +1,425 @@
+---
+import { getCollection, render } from 'astro:content';
+import LabLayout from '../../layouts/LabLayout.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('lab', ({ data }) => !data.draft);
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+
+const dateLabel = post.data.sortDate.toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'short',
+  day: 'numeric',
+  timeZone: 'Asia/Jakarta',
+});
+
+const badgeClass =
+  post.data.tag === 'MODEL'
+    ? 'badge-model'
+    : post.data.tag === 'DATASET'
+      ? 'badge-dataset'
+      : 'badge-notes';
+---
+
+<LabLayout
+  title={`${post.data.title} | Reelva Lab`}
+  description={post.data.summary}
+  showTopBack={false}
+>
+  <article class="post-article">
+    <header class="post-head">
+      <div class="post-kicker">
+        <div class="seg-nav">
+          <a href="/lab" class="seg-btn seg-back" aria-label="Back to Lab Notes" title="Back to Lab Notes">
+            ../
+          </a>
+          <span class={`seg-btn seg-tag ${badgeClass}`}>{post.data.tag}</span>
+        </div>
+        <time datetime={post.data.sortDate.toISOString()}>{dateLabel}</time>
+      </div>
+      <h1 class="post-title">{post.data.title}</h1>
+    </header>
+
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</LabLayout>
+
+<style>
+  .post-head {
+    margin-bottom: 28px;
+  }
+
+  .post-kicker {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    color: var(--ink-3);
+  }
+
+  .post-kicker time {
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .seg-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .seg-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 35px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    transition:
+      background-color 0.18s ease,
+      color 0.18s ease,
+      border-radius 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .seg-back {
+    border-radius: 999px 10px 10px 999px;
+    padding: 0 17px;
+    background-color: var(--bg);
+    color: var(--ink);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  .seg-back:hover {
+    background-color: var(--surface-3);
+    color: var(--ink);
+    border-radius: 999px;
+  }
+
+  .seg-tag {
+    border-radius: 999px;
+    padding: 0 18px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    cursor: default;
+  }
+
+  .post-title {
+    margin: 0;
+    font-size: clamp(2rem, 4.3vw, 2.7rem);
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: -0.032em;
+    color: var(--ink);
+  }
+
+  .prose {
+    font-size: 15.5px;
+    line-height: 1.72;
+    color: var(--ink-2);
+  }
+
+  .prose :global(p) {
+    margin: 0 0 18px;
+  }
+
+  .prose :global(:not(pre) > code) {
+    white-space: nowrap;
+  }
+
+  .prose :global(img) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border-radius: 6px;
+  }
+
+  .prose :global(p:has(> img:only-child)) {
+    margin: 24px 0;
+  }
+
+  .prose :global(p:has(> img:only-child) > img) {
+    max-width: min(100%, 360px);
+  }
+
+  .prose :global(ul),
+  .prose :global(ol) {
+    margin: 0 0 20px;
+    padding-left: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .prose :global(ul li::marker),
+  .prose :global(ol li::marker) {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .prose :global(pre) {
+    margin: 22px 0;
+    padding: 16px 20px;
+    background-color: var(--bg) !important;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    overflow-x: auto;
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    line-height: 1.62;
+  }
+
+  .prose :global(pre code) {
+    background-color: transparent;
+    padding: 0;
+    border-radius: 0;
+    font-family: var(--font-sans);
+    font-size: inherit;
+    font-weight: 400;
+    color: var(--ink-2);
+  }
+
+  .prose :global(h2) {
+    margin: 34px 0 12px;
+    font-size: 1.35rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .prose :global(h3) {
+    margin: 26px 0 10px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .prose :global(a) {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-color: rgba(170, 214, 100, 0.52);
+    text-underline-offset: 3px;
+    transition: color 0.15s ease, text-decoration-color 0.15s ease;
+  }
+
+  .prose :global(a:hover) {
+    color: var(--accent-bright);
+    text-decoration-color: var(--accent-bright);
+  }
+
+  .prose :global(em) {
+    font-style: italic;
+    color: var(--ink);
+  }
+
+  .prose :global(sup) {
+    font-size: 0.72em;
+    line-height: 0;
+    margin-left: 1px;
+  }
+
+  .prose :global(sup a) {
+    text-decoration: none;
+    color: var(--accent);
+    font-weight: 500;
+    margin-right: 1px;
+  }
+
+  .prose :global(:not(.footnotes) > sup a::before),
+  .prose :global(p > sup a::before) {
+    content: '[';
+  }
+
+  .prose :global(:not(.footnotes) > sup a::after),
+  .prose :global(p > sup a::after) {
+    content: ']';
+  }
+
+  .prose :global(.footnotes sup) {
+    display: none;
+  }
+
+  .prose :global(sup a:hover) {
+    text-decoration: underline;
+  }
+
+  /* Primary-source / note card blockquote */
+  .prose :global(blockquote) {
+    margin: 24px 0;
+    padding: 18px 20px;
+    background-color: var(--bg);
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    color: var(--ink-2);
+    font-size: 14.5px;
+    line-height: 1.66;
+  }
+
+  .prose :global(blockquote p:last-child) {
+    margin-bottom: 0;
+  }
+
+  /* Custom Evidence Bar Cards & Source Quote Cards inside Markdown */
+  .prose :global(.evidence-card),
+  .prose :global(.quote-card) {
+    margin: 24px 0 10px;
+    padding: 18px 20px;
+    background-color: var(--bg);
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+  }
+
+  .prose :global(.quote-card) {
+    margin-bottom: 22px;
+    font-size: 14.5px;
+    line-height: 1.66;
+    color: var(--ink-2);
+  }
+
+  .prose :global(.quote-card p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .prose :global(.quote-head),
+  .prose :global(.evidence-head) {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 14px;
+  }
+
+  .prose :global(.quote-head strong),
+  .prose :global(.evidence-head strong) {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .prose :global(.quote-head span),
+  .prose :global(.evidence-head span) {
+    font-size: 12.5px;
+    color: var(--ink-3);
+    line-height: 1.45;
+  }
+
+  .prose :global(.evidence-card + p) {
+    font-size: 13px;
+    color: var(--ink-3);
+    margin-bottom: 24px;
+  }
+
+  .prose :global(.bar-chart) {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .prose :global(.bar-row) {
+    display: grid;
+    grid-template-columns: minmax(175px, 1.35fr) minmax(110px, 1.8fr) auto;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .prose :global(.bar-label) {
+    font-size: 13px;
+    line-height: 1.35;
+    color: var(--ink-2);
+  }
+
+  .prose :global(.bar-label em) {
+    color: var(--ink-3);
+    font-size: 12px;
+    margin-left: 4px;
+  }
+
+  .prose :global(.bar-track) {
+    height: 10px;
+    background-color: var(--surface-2);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .prose :global(.bar-fill) {
+    height: 100%;
+    border-radius: 2px;
+  }
+
+  .prose :global(.bar-accent) {
+    background-color: var(--accent);
+  }
+
+  .prose :global(.bar-muted) {
+    background-color: var(--accent-deep);
+  }
+
+  .prose :global(.bar-val) {
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    min-width: 62px;
+    text-align: right;
+  }
+
+  /* Footnotes rendered by remark-gfm */
+  .prose :global(.footnotes) {
+    margin-top: 38px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--ink-3);
+  }
+
+  .prose :global(.footnotes h2) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .prose :global(.footnotes ol) {
+    margin: 0;
+    padding-left: 18px;
+  }
+
+  .prose :global(.footnotes li) {
+    margin-bottom: 8px;
+  }
+
+  .prose :global(.footnotes p) {
+    margin: 0;
+  }
+
+  .prose :global(.footnotes a[data-footnote-backref]) {
+    display: none;
+  }
+
+  @media (max-width: 640px) {
+    .prose :global(.bar-row) {
+      grid-template-columns: 1fr auto;
+      gap: 6px 12px;
+    }
+
+    .prose :global(.bar-label) {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

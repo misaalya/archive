@@ -1,0 +1,913 @@
+---
+interface Props {
+  src?: string;
+  mode?: 'image' | 'waves' | 'horizon' | 'secret' | 'field' | 'batik' | 'mystery' | 'melt';
+  cropY?: number;
+  cropH?: number;
+  invert?: boolean;
+  bg?: string;
+  fg?: string;
+  fadeEdges?: boolean;
+  animate?: boolean;
+  class?: string;
+}
+
+const {
+  src = '',
+  mode = 'image',
+  cropY = 0.25,
+  cropH = 0.36,
+  invert = false,
+  bg = '#08080a',
+  fg = '#f4f4f2',
+  fadeEdges = true,
+  animate = false,
+  class: className = '',
+} = Astro.props;
+---
+
+<canvas
+  class={`dither-strip ${className}`}
+  data-dither-strip
+  data-mode={mode}
+  data-src={src}
+  data-cropy={String(cropY)}
+  data-croph={String(cropH)}
+  data-invert={invert ? '1' : '0'}
+  data-bg={bg}
+  data-fg={fg}
+  data-fade={fadeEdges ? '1' : '0'}
+  data-animate={animate ? '1' : '0'}
+></canvas>
+
+<style>
+  .dither-strip {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+</style>
+
+<script>
+  const BAYER = [
+    [0, 8, 2, 10],
+    [12, 4, 14, 6],
+    [3, 11, 1, 9],
+    [15, 7, 13, 5],
+  ];
+
+  const fract = (v: number) => v - Math.floor(v);
+  const ign = (x: number, y: number, f: number) => {
+    const tx = x + 5.588238 * f;
+    const ty = y + 5.588238 * f;
+    return fract(52.9829189 * fract(0.06711056 * tx + 0.00583715 * ty));
+  };
+  const smoothstep = (e0: number, e1: number, x: number) => {
+    const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+    return t * t * (3 - 2 * t);
+  };
+
+  const hexToRgb = (hex: string): [number, number, number] => {
+    const clean = hex.replace('#', '');
+    return [
+      parseInt(clean.slice(0, 2), 16),
+      parseInt(clean.slice(2, 4), 16),
+      parseInt(clean.slice(4, 6), 16),
+    ];
+  };
+
+  type FieldGlyphCache = {
+    w: number;
+    h: number;
+    fontsReady: boolean;
+    ink: Uint8ClampedArray;
+    halo: Uint8ClampedArray;
+  };
+  const fieldCache = new WeakMap<HTMLCanvasElement, FieldGlyphCache>();
+  let fontsLoaded = false;
+  if (typeof document !== 'undefined' && document.fonts) {
+    document.fonts.ready.then(() => {
+      fontsLoaded = true;
+    });
+  }
+
+  const renderStrip = (canvas: HTMLCanvasElement, img?: HTMLImageElement) => {
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return;
+
+    const rect = canvas.getBoundingClientRect();
+    const scale = 2;
+    const w = Math.max(2, Math.floor(rect.width / scale));
+    const h = Math.max(2, Math.floor(rect.height / scale));
+    if (w < 4 || h < 4) return;
+
+    canvas.width = w;
+    canvas.height = h;
+
+    const mode = canvas.dataset.mode || 'image';
+    const invert = canvas.dataset.invert === '1';
+    const fade = canvas.dataset.fade === '1';
+    const bg = hexToRgb(canvas.dataset.bg || '#08080a');
+    const fg = hexToRgb(canvas.dataset.fg || '#f4f4f2');
+
+    const out = ctx.createImageData(w, h);
+    const dst = out.data;
+
+    if (mode === 'image' && img && img.naturalWidth > 0) {
+      const cropY = parseFloat(canvas.dataset.cropy || '0.25');
+      const cropH = parseFloat(canvas.dataset.croph || '0.36');
+
+      const sh = img.naturalHeight * cropH;
+      const sy = img.naturalHeight * cropY;
+      const targetAspect = w / h;
+      let sw = sh * targetAspect;
+      let sx = (img.naturalWidth - sw) * 0.5;
+
+      if (sw > img.naturalWidth) {
+        sw = img.naturalWidth;
+        sx = 0;
+      }
+
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+      const srcData = ctx.getImageData(0, 0, w, h).data;
+
+      for (let y = 0; y < h; y++) {
+        const row = BAYER[y & 3];
+        const ny = y / h;
+        const fy = fade
+          ? Math.min(1, ny / 0.14) * Math.min(1, (1 - ny) / 0.14)
+          : 1;
+        for (let x = 0; x < w; x++) {
+          const i = (y * w + x) * 4;
+          let lum = (0.299 * srcData[i] + 0.587 * srcData[i + 1] + 0.114 * srcData[i + 2]) / 255;
+          if (invert) lum = 1 - lum;
+          const nx = x / w;
+          const fx = fade
+            ? Math.min(1, nx / 0.08) * Math.min(1, (1 - nx) / 0.08)
+            : 1;
+          const v = lum * fx * fy;
+          const thr = (row[x & 3] + 0.5) / 16;
+          const c = v > thr ? fg : bg;
+          dst[i] = c[0];
+          dst[i + 1] = c[1];
+          dst[i + 2] = c[2];
+          dst[i + 3] = 255;
+        }
+      }
+    } else if (mode === 'waves') {
+      // Procedural 1-bit Bayer topographic signal ridges (Dayak Ngaju / linguistic signal)
+      for (let y = 0; y < h; y++) {
+        const row = BAYER[y & 3];
+        const ny = y / h;
+        for (let x = 0; x < w; x++) {
+          const nx = x / w;
+          const cx = nx - 0.5;
+          const cy = ny - 0.5;
+          const r = Math.hypot(cx * 2.1, cy * 1.4);
+          const ridge =
+            0.5 +
+            0.28 * Math.sin(nx * 18 + Math.cos(ny * 10) * 1.8) +
+            0.22 * Math.cos(r * 20 - nx * 6);
+          const mask =
+            Math.min(1, nx / 0.1) *
+            Math.min(1, (1 - nx) / 0.1) *
+            Math.min(1, ny / 0.16) *
+            Math.min(1, (1 - ny) / 0.16);
+          const v = Math.max(0, Math.min(1, ridge * mask));
+          const thr = (row[x & 3] + 0.5) / 16;
+          const c = v > thr ? fg : bg;
+          const i = (y * w + x) * 4;
+          dst[i] = c[0];
+          dst[i + 1] = c[1];
+          dst[i + 2] = c[2];
+          dst[i + 3] = 255;
+        }
+      }
+    } else if (mode === 'field') {
+      // Raw 1-bit woven Dayak diamond-lattice zine print with baked pixel typography
+      // (42,813 / NIJ · ID · EN PAIRS) in warm gold + deep botanical ink.
+      const t = parseFloat(canvas.dataset.t || '0');
+
+      let cached = fieldCache.get(canvas);
+      if (!cached || cached.w !== w || cached.h !== h || cached.fontsReady !== fontsLoaded) {
+        const txtCanvas = document.createElement('canvas');
+        txtCanvas.width = w;
+        txtCanvas.height = h;
+        const tCtx = txtCanvas.getContext('2d');
+        if (tCtx) {
+          const bigSize = Math.round(h * 0.245);
+          const subSize = Math.max(9, Math.round(h * 0.068));
+          const bigY = Math.round(h * 0.455);
+          const subY = Math.round(h * 0.635);
+
+          tCtx.textAlign = 'center';
+          tCtx.textBaseline = 'middle';
+          tCtx.lineJoin = 'round';
+
+          // Pass A: Solid halo cutout around letters so 1-bit text stays razor-crisp over weave
+          tCtx.fillStyle = '#000000';
+          tCtx.fillRect(0, 0, w, h);
+          tCtx.strokeStyle = '#ffffff';
+          tCtx.fillStyle = '#ffffff';
+          tCtx.lineWidth = Math.max(6, Math.round(h * 0.055));
+          tCtx.font = `700 ${bigSize}px "Libre Franklin", sans-serif`;
+          tCtx.strokeText('42,813', w * 0.5, bigY);
+          tCtx.fillText('42,813', w * 0.5, bigY);
+
+          tCtx.lineWidth = Math.max(5, Math.round(h * 0.044));
+          tCtx.font = `700 ${subSize}px "Libre Franklin", sans-serif`;
+          tCtx.strokeText('NIJ · ID · EN PAIRS', w * 0.5, subY);
+          tCtx.fillText('NIJ · ID · EN PAIRS', w * 0.5, subY);
+          const halo = tCtx.getImageData(0, 0, w, h).data;
+
+          // Pass B: Crisp ink glyph fill
+          tCtx.fillStyle = '#000000';
+          tCtx.fillRect(0, 0, w, h);
+          tCtx.fillStyle = '#ffffff';
+          tCtx.font = `700 ${bigSize}px "Libre Franklin", sans-serif`;
+          tCtx.fillText('42,813', w * 0.5, bigY);
+          tCtx.font = `700 ${subSize}px "Libre Franklin", sans-serif`;
+          tCtx.fillText('NIJ · ID · EN PAIRS', w * 0.5, subY);
+          const ink = tCtx.getImageData(0, 0, w, h).data;
+
+          cached = { w, h, fontsReady: fontsLoaded, ink, halo };
+          fieldCache.set(canvas, cached);
+        }
+      }
+
+      const inkData = cached?.ink ?? null;
+      const haloData = cached?.halo ?? null;
+
+      for (let y = 0; y < h; y++) {
+        const row = BAYER[y & 3];
+        const ny = y / h;
+        const rowOff = y * w;
+        for (let x = 0; x < w; x++) {
+          const nx = x / w;
+          const i = (rowOff + x) * 4;
+
+          const ink = inkData ? inkData[i] / 255 : 0;
+          const halo = haloData ? haloData[i] / 255 : 0;
+
+          let c: [number, number, number];
+          if (ink > 0.44) {
+            c = bg;
+          } else if (halo > 0.45) {
+            c = fg;
+          } else {
+            // Dayak geometric diamond-lattice weave (anyaman motif) with gentle living breath
+            const u = Math.abs(((nx * 5.5) % 1) - 0.5);
+            const vDist = Math.abs(((ny * 5.5) % 1) - 0.5);
+            const diamond = 0.5 + 0.5 * Math.cos((u + vDist) * Math.PI * 4.0);
+            const cross = 0.5 + 0.5 * Math.cos((u - vDist) * Math.PI * 4.0);
+            const drift = 0.08 * Math.sin((nx + ny) * 10 - t * 0.9);
+            const val = Math.max(0, Math.min(1, 0.56 + 0.24 * diamond + 0.10 * cross + drift));
+            const thr = (row[x & 3] + 0.5) / 16;
+            c = val > thr ? fg : bg;
+          }
+
+          dst[i] = c[0];
+          dst[i + 1] = c[1];
+          dst[i + 2] = c[2];
+          dst[i + 3] = 255;
+        }
+      }
+    } else if (mode === 'secret') {
+      // 1-bit Bayer dithered encrypted field + subtle "?" silhouette
+      const qCanvas = document.createElement('canvas');
+      qCanvas.width = w;
+      qCanvas.height = h;
+      const qCtx = qCanvas.getContext('2d');
+      let qData: Uint8ClampedArray | null = null;
+      if (qCtx) {
+        qCtx.fillStyle = '#000000';
+        qCtx.fillRect(0, 0, w, h);
+        qCtx.fillStyle = '#ffffff';
+        qCtx.font = `700 ${Math.round(h * 0.56)}px "Libre Franklin", sans-serif`;
+        qCtx.textAlign = 'center';
+        qCtx.textBaseline = 'middle';
+        qCtx.fillText('?', w * 0.5, h * 0.52);
+        qData = qCtx.getImageData(0, 0, w, h).data;
+      }
+
+      const t = parseFloat(canvas.dataset.t || '0');
+      for (let y = 0; y < h; y++) {
+        const row = BAYER[y & 3];
+        const ny = y / h;
+        for (let x = 0; x < w; x++) {
+          const nx = x / w;
+          const i = (y * w + x) * 4;
+          const glyph = qData ? qData[i] / 255 : 0;
+          const field =
+            0.14 +
+            0.12 * Math.sin(nx * 14 + t * 1.4) * Math.cos(ny * 12 - t * 1.1) +
+            0.06 * Math.sin((nx + ny) * 28 - t * 2.2);
+          const v = Math.max(0, Math.min(1, glyph * 0.88 + field * (1 - glyph * 0.4)));
+          const thr = (row[x & 3] + 0.5) / 16;
+          const c = v > thr ? fg : bg;
+          dst[i] = c[0];
+          dst[i + 1] = c[1];
+          dst[i + 2] = c[2];
+          dst[i + 3] = 255;
+        }
+      }
+    } else if (mode === 'melt') {
+      // Smooth 1-bit Bayer 4x4 top-to-bottom dissolve (fg -> bg) ending in pure bg before bottom edge
+      for (let y = 0; y < h; y++) {
+        const row = BAYER[y & 3];
+        const ny = y / h;
+        for (let x = 0; x < w; x++) {
+          const nx = x / w;
+          const contour = Math.sin(nx * 10) * 0.04 + Math.cos(nx * 23) * 0.02;
+          const t = Math.max(0, Math.min(1, (ny + contour) / 0.88));
+          const v = Math.pow(1 - t, 1.45);
+          const thr = (row[x & 3] + 0.5) / 16;
+          const c = v > thr ? fg : bg;
+          const i = (y * w + x) * 4;
+          dst[i] = c[0];
+          dst[i + 1] = c[1];
+          dst[i + 2] = c[2];
+          dst[i + 3] = 255;
+        }
+      }
+    } else if (mode === 'horizon') {
+      // Atmospheric Bayer dithered horizon blooming smoothly from bg (top) and melting back to bg (bottom)
+      for (let y = 0; y < h; y++) {
+        const row = BAYER[y & 3];
+        const ny = y / h;
+        const envY = Math.sin(Math.PI * ny);
+        for (let x = 0; x < w; x++) {
+          const nx = x / w;
+          const dist = Math.hypot((nx - 0.5) * 1.45, (ny - 0.48) * 1.6);
+          const glow = Math.exp(-dist * 2.4) * 0.85;
+          const rays =
+            Math.pow(Math.max(0, Math.cos(Math.atan2(ny - 0.48, nx - 0.5) * 12)), 4) *
+            Math.exp(-dist * 2.0) *
+            0.25;
+          const v = Math.max(0, Math.min(1, (glow + rays) * envY));
+          const thr = (row[x & 3] + 0.5) / 16;
+          const c = v > thr ? fg : bg;
+          const i = (y * w + x) * 4;
+          dst[i] = c[0];
+          dst[i + 1] = c[1];
+          dst[i + 2] = c[2];
+          dst[i + 3] = 255;
+        }
+      }
+    }
+
+    ctx.putImageData(out, 0, 0);
+  };
+
+  document.querySelectorAll<HTMLCanvasElement>('[data-dither-strip]').forEach((canvas) => {
+    // Colours may be given as a palette token (bg="--card"): resolve them to the hex the
+    // stylesheet defines, so base.css stays the one place colours live.
+    const styles = getComputedStyle(canvas);
+    for (const key of ['bg', 'fg'] as const) {
+      const value = canvas.dataset[key];
+      if (value?.startsWith('--')) canvas.dataset[key] = styles.getPropertyValue(value).trim();
+    }
+    const mode = canvas.dataset.mode || 'image';
+    const src = canvas.dataset.src || '';
+
+    if (mode === 'image' && src) {
+      const animate = canvas.dataset.animate === '1';
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+
+      if (animate) {
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        if (!ctx) return;
+
+        let w = 0;
+        let h = 0;
+        let luma: Float32Array | null = null;
+        let out: ImageData | null = null;
+        let visible = true;
+        const invert = canvas.dataset.invert === '1';
+        const fade = canvas.dataset.fade === '1';
+        const bg = hexToRgb(canvas.dataset.bg || '#08080a');
+        const fg = hexToRgb(canvas.dataset.fg || '#f4f4f2');
+
+        const prepare = () => {
+          if (!img.naturalWidth || !img.naturalHeight) return;
+          const rect = canvas.getBoundingClientRect();
+          const scale = rect.width < 560 && rect.width / Math.max(1, rect.height) > 1.3 ? 1 : 2;
+          w = Math.max(4, Math.floor(rect.width / scale));
+          h = Math.max(4, Math.floor(rect.height / scale));
+          canvas.width = w;
+          canvas.height = h;
+
+          const cropY = parseFloat(canvas.dataset.cropy || '0.25');
+          const cropH = parseFloat(canvas.dataset.croph || '0.36');
+          const sh = img.naturalHeight * cropH;
+          const sy = img.naturalHeight * cropY;
+          let sw = sh * (w / h);
+          let sx = (img.naturalWidth - sw) * 0.5;
+          if (sw > img.naturalWidth) {
+            sw = img.naturalWidth;
+            sx = 0;
+          }
+
+          ctx.imageSmoothingEnabled = true;
+          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+          const srcData = ctx.getImageData(0, 0, w, h).data;
+          luma = new Float32Array(w * h);
+
+          for (let y = 0; y < h; y++) {
+            const ny = y / h;
+            const fy = fade
+              ? Math.min(1, ny / 0.14) * Math.min(1, (1 - ny) / 0.14)
+              : 1;
+            for (let x = 0; x < w; x++) {
+              const idx = y * w + x;
+              const p = idx * 4;
+              let l = (0.299 * srcData[p] + 0.587 * srcData[p + 1] + 0.114 * srcData[p + 2]) / 255;
+              if (invert) l = 1 - l;
+              const nx = x / w;
+              const fx = fade
+                ? Math.min(1, nx / 0.08) * Math.min(1, (1 - nx) / 0.08)
+                : 1;
+              luma[idx] = l * fx * fy;
+            }
+          }
+
+          out = ctx.createImageData(w, h);
+          draw(0, 0);
+        };
+
+        const draw = (t: number, frame: number) => {
+          if (!luma || !out) return;
+          const dst = out.data;
+          const f = frame % 64;
+
+          for (let y = 0; y < h; y++) {
+            const row = BAYER[y & 3];
+            const ny = y / h;
+            const rowOff = y * w;
+            for (let x = 0; x < w; x++) {
+              const idx = rowOff + x;
+              const lum = luma[idx];
+              const nx = x / w;
+
+              // Living Flipnote-style Bayer 4x4 boil across shaded tones while keeping crisp ink & highlights intact
+              const active = smoothstep(0.05, 0.20, lum) * (1 - smoothstep(0.84, 0.97, lum));
+              let v = lum;
+              if (active > 0.005) {
+                const drift =
+                  Math.sin(nx * 6.5 + ny * 4.5 - t * 2.1) * 0.095 +
+                  Math.cos(nx * 11.0 - ny * 8.0 + t * 1.6) * 0.045;
+                const jitter = (ign(x, y, f) - 0.5) * 0.125;
+                v = lum + (drift + jitter) * active;
+              }
+
+              const thr = (row[x & 3] + 0.5) / 16;
+              const c = v > thr ? fg : bg;
+
+              const p = idx * 4;
+              dst[p] = c[0];
+              dst[p + 1] = c[1];
+              dst[p + 2] = c[2];
+              dst[p + 3] = 255;
+            }
+          }
+          ctx.putImageData(out, 0, 0);
+        };
+
+        let t = 0;
+        let frame = 0;
+        let last = 0;
+        const loop = (now: number) => {
+          if (visible && now - last >= 85) {
+            last = now;
+            t += 0.14;
+            frame++;
+            draw(t, frame);
+          }
+          requestAnimationFrame(loop);
+        };
+
+        if ('IntersectionObserver' in window) {
+          new IntersectionObserver(
+            (entries) => {
+              visible = entries[0]?.isIntersecting ?? true;
+            },
+            { rootMargin: '120px' }
+          ).observe(canvas);
+        }
+
+        img.onload = () => {
+          prepare();
+          requestAnimationFrame(loop);
+          new ResizeObserver(prepare).observe(canvas);
+        };
+        img.src = src;
+      } else {
+        img.onload = () => {
+          renderStrip(canvas, img);
+          new ResizeObserver(() => renderStrip(canvas, img)).observe(canvas);
+        };
+        img.src = src;
+      }
+    } else if (mode === 'mystery' && src) {
+      // Clustered Dot-Matrix Halftone (5x5 odd-symmetric LED/phosphor grid):
+      // Naturally abstracts the full portrait into an encrypted low-res dot matrix
+      // with zero Bayer checkerboard overlap and zero cheesy spotlight vignette.
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      if (!ctx) return;
+
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+
+      const cell = 5;
+      const half = (cell - 1) * 0.5; // 2.0 -> symmetric 1px -> + -> diamond -> rounded block
+      const maxR = cell * 0.54;
+      let gridW = 0;
+      let gridH = 0;
+      let w = 0;
+      let h = 0;
+      let gridLuma: Float32Array | null = null;
+      let out: ImageData | null = null;
+      let visible = true;
+
+      const prepare = () => {
+        if (!img.naturalWidth || !img.naturalHeight) return;
+        const rect = canvas.getBoundingClientRect();
+        const scale = 2;
+        const targetW = Math.max(20, Math.floor(rect.width / scale));
+        const targetH = Math.max(20, Math.floor(rect.height / scale));
+        gridW = Math.max(16, Math.round(targetW / cell));
+        gridH = Math.max(16, Math.round(targetH / cell));
+        w = gridW * cell;
+        h = gridH * cell;
+        canvas.width = w;
+        canvas.height = h;
+
+        const cropY = parseFloat(canvas.dataset.cropy || '0.06');
+        const cropH = parseFloat(canvas.dataset.croph || '0.88');
+        const sh = img.naturalHeight * cropH;
+        const sy = img.naturalHeight * cropY;
+        let sw = sh * (gridW / gridH);
+        let sx = (img.naturalWidth - sw) * 0.5;
+        if (sw > img.naturalWidth) {
+          sw = img.naturalWidth;
+          sx = 0;
+        }
+
+        // Sample source cleanly into gridW x gridH cells via offscreen canvas
+        const sampleCanvas = document.createElement('canvas');
+        sampleCanvas.width = gridW;
+        sampleCanvas.height = gridH;
+        const sCtx = sampleCanvas.getContext('2d', { willReadFrequently: true });
+        if (!sCtx) return;
+        sCtx.imageSmoothingEnabled = true;
+        sCtx.drawImage(img, sx, sy, sw, sh, 0, 0, gridW, gridH);
+        const srcData = sCtx.getImageData(0, 0, gridW, gridH).data;
+
+        gridLuma = new Float32Array(gridW * gridH);
+        for (let i = 0; i < gridW * gridH; i++) {
+          const p = i * 4;
+          gridLuma[i] =
+            (0.299 * srcData[p] + 0.587 * srcData[p + 1] + 0.114 * srcData[p + 2]) / 255;
+        }
+        out = ctx.createImageData(w, h);
+        draw(0, 0);
+      };
+
+      const draw = (t: number, frame: number) => {
+        if (!gridLuma || !out) return;
+        const bg = hexToRgb(canvas.dataset.bg || '#1d3315');
+        const fg = hexToRgb(canvas.dataset.fg || '#a6da86');
+        const dst = out.data;
+        const f = frame % 64;
+
+        // Fill background flat first
+        for (let i = 0; i < w * h; i++) {
+          const p = i * 4;
+          dst[p] = bg[0];
+          dst[p + 1] = bg[1];
+          dst[p + 2] = bg[2];
+          dst[p + 3] = 255;
+        }
+
+        // Lively phosphor radar/scanline sweep + harmonic ripple + subtle cell twinkle
+        const scanY = ((t * 0.28) % 1.5) - 0.25;
+
+        for (let gy = 0; gy < gridH; gy++) {
+          const ny = gy / gridH;
+          const scanBoost = Math.exp(-(((ny - scanY) / 0.14) ** 2)) * 0.28;
+          const baseY = gy * cell;
+
+          for (let gx = 0; gx < gridW; gx++) {
+            const nx = gx / gridW;
+            const lum = gridLuma[gy * gridW + gx];
+            const shaped = Math.pow(lum, 1.35);
+            const ripple =
+              Math.sin(nx * 8.5 - ny * 6.5 - t * 2.2) * 0.11 +
+              Math.cos((nx + ny) * 11.0 + t * 1.5) * 0.055;
+            const twinkle = (ign(gx, gy, f) - 0.5) * 0.13;
+            const mod = (ripple + twinkle) * (0.35 + shaped * 0.65) + scanBoost * (0.32 + shaped * 0.68);
+            const v = Math.max(0, Math.min(1, shaped + mod));
+            const rad = (0.12 + v * 0.88) * maxR;
+            const radSq = rad * rad;
+            const baseX = gx * cell;
+
+            for (let dy = 0; dy < cell; dy++) {
+              const ddy = dy - half;
+              const rowOff = (baseY + dy) * w + baseX;
+              for (let dx = 0; dx < cell; dx++) {
+                const ddx = dx - half;
+                if (ddx * ddx + ddy * ddy <= radSq) {
+                  const p = (rowOff + dx) * 4;
+                  dst[p] = fg[0];
+                  dst[p + 1] = fg[1];
+                  dst[p + 2] = fg[2];
+                }
+              }
+            }
+          }
+        }
+
+        ctx.putImageData(out, 0, 0);
+      };
+
+      let t = 0;
+      let frame = 0;
+      let last = 0;
+      const loop = (now: number) => {
+        if (visible && now - last >= 70) {
+          last = now;
+          t += 0.15;
+          frame++;
+          draw(t, frame);
+        }
+        requestAnimationFrame(loop);
+      };
+
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(
+          (entries) => {
+            visible = entries[0]?.isIntersecting ?? true;
+          },
+          { rootMargin: '120px' }
+        ).observe(canvas);
+      }
+
+      img.onload = () => {
+        prepare();
+        requestAnimationFrame(loop);
+        new ResizeObserver(prepare).observe(canvas);
+      };
+      img.src = src;
+    } else if (mode === 'batik' && src) {
+      // Serpentine Atkinson 1-bit Batik Dayak print with carved 1-bit pixel typography
+      // (42,813 / NIJ · ID · EN PAIRS) in warm gold + deep botanical ink.
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      if (!ctx) return;
+
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+
+      let w = 0;
+      let h = 0;
+      let baseLuma: Float32Array | null = null;
+      let buf: Float32Array | null = null;
+      let inkData: Uint8ClampedArray | null = null;
+      let haloData: Uint8ClampedArray | null = null;
+      let out: ImageData | null = null;
+      let visible = true;
+
+      const rasterText = () => {
+        if (w < 4 || h < 4) return;
+        const txtCanvas = document.createElement('canvas');
+        txtCanvas.width = w;
+        txtCanvas.height = h;
+        const tCtx = txtCanvas.getContext('2d');
+        if (!tCtx) return;
+
+        const bigSize = Math.round(h * 0.245);
+        const subSize = Math.max(9, Math.round(h * 0.068));
+        const bigY = Math.round(h * 0.485);
+        const subY = Math.round(h * 0.655);
+
+        tCtx.textAlign = 'center';
+        tCtx.textBaseline = 'middle';
+        tCtx.lineJoin = 'round';
+
+        // Carved dark halo channel
+        tCtx.fillStyle = '#000000';
+        tCtx.fillRect(0, 0, w, h);
+        tCtx.strokeStyle = '#ffffff';
+        tCtx.fillStyle = '#ffffff';
+        tCtx.lineWidth = Math.max(7, Math.round(h * 0.062));
+        tCtx.font = `700 ${bigSize}px "Libre Franklin", sans-serif`;
+        tCtx.strokeText('42,813', w * 0.5, bigY);
+        tCtx.fillText('42,813', w * 0.5, bigY);
+
+        tCtx.lineWidth = Math.max(5, Math.round(h * 0.048));
+        tCtx.font = `700 ${subSize}px "Libre Franklin", sans-serif`;
+        tCtx.strokeText('NIJ · ID · EN PAIRS', w * 0.5, subY);
+        tCtx.fillText('NIJ · ID · EN PAIRS', w * 0.5, subY);
+        haloData = tCtx.getImageData(0, 0, w, h).data;
+
+        // Crisp 1-bit gold glyph fill
+        tCtx.fillStyle = '#000000';
+        tCtx.fillRect(0, 0, w, h);
+        tCtx.fillStyle = '#ffffff';
+        tCtx.font = `700 ${bigSize}px "Libre Franklin", sans-serif`;
+        tCtx.fillText('42,813', w * 0.5, bigY);
+        tCtx.font = `700 ${subSize}px "Libre Franklin", sans-serif`;
+        tCtx.fillText('NIJ · ID · EN PAIRS', w * 0.5, subY);
+        inkData = tCtx.getImageData(0, 0, w, h).data;
+      };
+
+      const prepare = () => {
+        if (!img.naturalWidth || !img.naturalHeight) return;
+        const rect = canvas.getBoundingClientRect();
+        const scale = 2;
+        w = Math.max(4, Math.floor(rect.width / scale));
+        h = Math.max(4, Math.floor(rect.height / scale));
+        canvas.width = w;
+        canvas.height = h;
+
+        const cropY = parseFloat(canvas.dataset.cropy || '0');
+        const cropH = parseFloat(canvas.dataset.croph || '1');
+        const sh = img.naturalHeight * cropH;
+        const sy = img.naturalHeight * cropY;
+        let sw = sh * (w / h);
+        let sx = (img.naturalWidth - sw) * 0.5;
+        if (sw > img.naturalWidth) {
+          sw = img.naturalWidth;
+          sx = 0;
+        }
+
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+        const srcData = ctx.getImageData(0, 0, w, h).data;
+        baseLuma = new Float32Array(w * h);
+        buf = new Float32Array(w * h);
+
+        for (let i = 0; i < w * h; i++) {
+          const p = i * 4;
+          const lum = (0.299 * srcData[p] + 0.587 * srcData[p + 1] + 0.114 * srcData[p + 2]) / 255;
+          // Crisp batik contrast curve preserving golden spirals & deep carved negative space
+          baseLuma[i] = smoothstep(0.14, 0.84, lum) * 0.86;
+        }
+
+        rasterText();
+        out = ctx.createImageData(w, h);
+        draw(0, 0);
+      };
+
+      const draw = (t: number, frame: number) => {
+        if (!baseLuma || !buf || !out) return;
+        const bg = hexToRgb(canvas.dataset.bg || '#1d3315');
+        const fg = hexToRgb(canvas.dataset.fg || '#e2b857');
+        const dst = out.data;
+        const f = frame % 64;
+
+        // Pass 1: Living golden sheen & cascading Atkinson shimmer across Batik spirals
+        // (keeps carved dark negative space crisp while gold tendrils ripple & breathe)
+        const sheenPos = ((t * 0.26) % 2.2) - 0.6;
+        for (let y = 0; y < h; y++) {
+          const ny = y / h;
+          const rowOff = y * w;
+          for (let x = 0; x < w; x++) {
+            const idx = rowOff + x;
+            const lum = baseLuma[idx];
+            const active = smoothstep(0.06, 0.26, lum);
+            let v = lum;
+            if (active > 0.005) {
+              const nx = x / w;
+              const diag = (nx + ny) * 0.5;
+              const sheen = Math.exp(-(((diag - sheenPos) / 0.22) ** 2)) * 0.18;
+              const wave =
+                Math.sin(nx * 8.0 - ny * 6.5 - t * 2.1) * 0.11 +
+                Math.cos((nx + ny) * 13.0 + t * 1.6) * 0.06;
+              const grain = (ign(x, y, f) - 0.5) * 0.12;
+              v = lum + (wave + grain + sheen) * active;
+            }
+            buf[idx] = v < 0 ? 0 : v > 1 ? 1 : v;
+          }
+        }
+
+        // Pass 2: Serpentine Atkinson Error Diffusion (crisp curved batik lines)
+        for (let y = 0; y < h; y++) {
+          const ltr = (y & 1) === 0;
+          const dir = ltr ? 1 : -1;
+          const xStart = ltr ? 0 : w - 1;
+          const xEnd = ltr ? w : -1;
+          const rowOff = y * w;
+
+          for (let x = xStart; x !== xEnd; x += dir) {
+            const idx = rowOff + x;
+            const oldVal = buf[idx];
+            const isGold = oldVal >= 0.5;
+            const err = (oldVal - (isGold ? 1 : 0)) * 0.125;
+
+            const x1 = x + dir;
+            const x2 = x + dir * 2;
+            const xm1 = x - dir;
+            if (x1 >= 0 && x1 < w) buf[rowOff + x1] += err;
+            if (x2 >= 0 && x2 < w) buf[rowOff + x2] += err;
+            if (y + 1 < h) {
+              const r1 = rowOff + w;
+              if (xm1 >= 0 && xm1 < w) buf[r1 + xm1] += err;
+              buf[r1 + x] += err;
+              if (x1 >= 0 && x1 < w) buf[r1 + x1] += err;
+            }
+            if (y + 2 < h) {
+              buf[rowOff + w * 2 + x] += err;
+            }
+
+            const p = idx * 4;
+            const ink = inkData ? inkData[p] / 255 : 0;
+            const halo = haloData ? haloData[p] / 255 : 0;
+
+            let c: [number, number, number];
+            if (ink > 0.44) {
+              c = fg;
+            } else if (halo > 0.45) {
+              c = bg;
+            } else {
+              c = isGold ? fg : bg;
+            }
+
+            dst[p] = c[0];
+            dst[p + 1] = c[1];
+            dst[p + 2] = c[2];
+            dst[p + 3] = 255;
+          }
+        }
+
+        ctx.putImageData(out, 0, 0);
+      };
+
+      let t = 0;
+      let frame = 0;
+      let last = 0;
+      const loop = (now: number) => {
+        if (visible && now - last >= 75) {
+          last = now;
+          t += 0.15;
+          frame++;
+          draw(t, frame);
+        }
+        requestAnimationFrame(loop);
+      };
+
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(
+          (entries) => {
+            visible = entries[0]?.isIntersecting ?? true;
+          },
+          { rootMargin: '120px' }
+        ).observe(canvas);
+      }
+
+      if (document.fonts) {
+        document.fonts.ready.then(() => {
+          rasterText();
+          draw(t, frame);
+        });
+      }
+
+      img.onload = () => {
+        prepare();
+        requestAnimationFrame(loop);
+        new ResizeObserver(prepare).observe(canvas);
+      };
+      img.src = src;
+    } else if (mode === 'secret' || mode === 'field') {
+      let t = 0;
+      let last = 0;
+      let visible = true;
+      const tick = (now: number) => {
+        if (visible && now - last >= 90) {
+          last = now;
+          t += 0.14;
+          canvas.dataset.t = String(t);
+          renderStrip(canvas);
+        }
+        requestAnimationFrame(tick);
+      };
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(
+          (entries) => {
+            visible = entries[0]?.isIntersecting ?? true;
+          },
+          { rootMargin: '120px' }
+        ).observe(canvas);
+      }
+      renderStrip(canvas);
+      requestAnimationFrame(tick);
+      new ResizeObserver(() => renderStrip(canvas)).observe(canvas);
+    } else {
+      renderStrip(canvas);
+      new ResizeObserver(() => renderStrip(canvas)).observe(canvas);
+    }
+  });
+</script>

@@ -1,0 +1,118 @@
+/* Everforest's hues with the contrast turned up: slate darks from its background hue,
+   cream ink, and its green and yellow pushed more saturated. Depth comes from layers
+   (card < bg < surface-1 < surface-2 < surface-3), colour from one accent used
+   sparingly, plus the warm yellow for datasets and external links. Worked out in
+   OKLCH; DitherStrip reads these by name, so they stay 6-digit hex. */
+:root {
+  --card: #0c1419; /* inset screens: dither canvases, code chips, avatars */
+  --bg: #121b20; /* page and hero band */
+  --surface-1: #1a252b; /* content sections */
+  --surface-2: #263239; /* quiet controls */
+  --surface-3: #344249; /* hover */
+  --ink: #f7f0dd;
+  --ink-2: #e2d5b9;
+  --ink-3: #a2b1a5;
+  --accent: #aad664;
+  --accent-mid: #bde484;
+  --accent-deep: #79994d;
+  --accent-bright: #bde484;
+  --accent-soft: rgba(170, 214, 100, 0.24);
+  --on-accent: #0c1419; /* text on accent and warm fills */
+  --warm: #f3c565;
+  --warm-mid: #fbd889;
+  --warm-soft: #3c311a;
+  --warm-ink: #f0dcb1;
+  --notes: #2d4734;
+  --line: rgba(247, 240, 221, 0.1);
+  --line-strong: rgba(247, 240, 221, 0.2);
+  --font-sans: 'Libre Franklin', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg);
+  color: var(--ink);
+  color-scheme: dark;
+  scrollbar-color: var(--surface-3) var(--bg);
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  /* A faint green glow from the top of the page, so the darkest band isn't flat. */
+  background-image: radial-gradient(ellipse 60% 520px at 50% 0, rgba(170, 214, 100, 0.07), transparent);
+  background-repeat: no-repeat;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+header,
+section,
+main,
+article,
+footer {
+  position: relative;
+  z-index: 1;
+}
+
+::selection {
+  background-color: var(--accent);
+  color: var(--on-accent);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+strong {
+  color: var(--ink);
+}
+
+code {
+  font-family: var(--font-sans);
+  font-size: 0.94em;
+  font-weight: 500;
+  color: var(--ink);
+  background-color: var(--card);
+  border-radius: 5px;
+  padding: 2px 7px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 5px;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.05em;
+  flex-shrink: 0;
+}
+
+.badge-model {
+  background-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.badge-dataset {
+  background-color: var(--warm);
+  color: var(--on-accent);
+}
+
+.badge-notes {
+  background-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.kaomoji {
+  display: inline-block;
+  white-space: nowrap;
+}
